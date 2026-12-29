@@ -1,0 +1,263 @@
+{
+  "engine": "AXIOM-OMEGA Standalone Formal Proof Exporter & Independent Z3 Replay Auditor",
+  "smt2_total": 31,
+  "smt2_all_unsat_replayed": true,
+  "lean4": {
+    "lakefile": "formal_proofs/lean4/lakefile.toml",
+    "lean_file": "formal_proofs/lean4/AxiomOmegaBitvec.lean",
+    "theorems_exported": 27,
+    "local_lean_installed": false,
+    "status": "EXPORTED_READY_FOR_LEAN_4_12_LAKE_BUILD"
+  },
+  "elapsed_sec": 2.344,
+  "smt2_proofs": [
+    {
+      "name": "zero_cmp_ult_msb_oracle_bv64",
+      "file": "formal_proofs/smt2/zero_cmp_ult_msb_oracle_bv64.smt2",
+      "sha256": "ad7a296e2794090fcae5be56dfae86bd058de46064aad44b843de0cdb590fc5b",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0258,
+      "description": "3-op depth-2 zero-const zero-compare unsigned (a < b) MSB oracle over BitVec 64"
+    },
+    {
+      "name": "zero_cmp_uadd_carry_msb_oracle_bv64",
+      "file": "formal_proofs/smt2/zero_cmp_uadd_carry_msb_oracle_bv64.smt2",
+      "sha256": "5948a8509abf60fb08fa54090be3f91bdd7f6d3ca77dba1421bac28517591d9c",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0236,
+      "description": "3-op depth-2 zero-const zero-compare unsigned carry(a+b) MSB oracle over BitVec 64"
+    },
+    {
+      "name": "zero_cmp_slt_msb_oracle_bv64",
+      "file": "formal_proofs/smt2/zero_cmp_slt_msb_oracle_bv64.smt2",
+      "sha256": "60aa329d9336ed372f577d93542b1e1ee62cdc8ac733dded114d98636ad4dda8",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0247,
+      "description": "3-op depth-2 zero-const zero-compare signed (a <s b) MSB oracle over BitVec 64"
+    },
+    {
+      "name": "zero_cmp_unsigned_min_bv64",
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_min_bv64.smt2",
+      "sha256": "66d0cfe599cc80b8df2c220300aa6afd9fbfd3890392f658dd3592ca5c06e871",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0376,
+      "description": "4-op depth-3 zero-const zero-compare unsigned min(a, b) over BitVec 64"
+    },
+    {
+      "name": "zero_cmp_unsigned_max_bv64",
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_max_bv64.smt2",
+      "sha256": "967b091772722939ea47e8ab2000b760e4b6317563d2993bd87e66a6d7aa5362",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0491,
+      "description": "4-op depth-3 zero-const zero-compare unsigned max(a, b) over BitVec 64"
+    },
+    {
+      "name": "zero_cmp_unsigned_abs_diff_bv64",
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_abs_diff_bv64.smt2",
+      "sha256": "133bd4e930ef7100e9fd3e8ee34521832d23e9b8d5fadbd863f8d4a61381fdca",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0469,
+      "description": "5-op depth-3 zero-const zero-compare unsigned |a - b| over BitVec 64"
+    },
+    {
+      "name": "zero_cmp_signed_abs_diff_bv64",
+      "file": "formal_proofs/smt2/zero_cmp_signed_abs_diff_bv64.smt2",
+      "sha256": "4a3feaba8b4e2818f6561950869d9b42db1ccf660a6d8120411096579e467606",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0613,
+      "description": "5-op depth-3 zero-const zero-compare signed |a - b| (safe at INT_MIN) over BitVec 64"
+    },
+    {
+      "name": "zero_cmp_unsigned_sat_sub_bv64",
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_sat_sub_bv64.smt2",
+      "sha256": "0da3e33e1a49b4828c982ac94004c3b62878ac5d802e67d0ae06549ba005ebf4",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0307,
+      "description": "5-op depth-3 zero-const zero-compare unsigned saturating sub max(0, a-b) over BitVec 64"
+    },
+    {
+      "name": "zero_cmp_unsigned_sat_add_bv64",
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_sat_add_bv64.smt2",
+      "sha256": "e58691f4327a7c43e8c30659c0510eb0d7c2fc458a69af6740af7209c0892170",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0268,
+      "description": "5-op depth-3 zero-const zero-compare unsigned saturating add min(2^64-1, a+b) over BitVec 64"
+    },
+    {
+      "name": "zero_cmp_unsigned_median3_bv64",
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_median3_bv64.smt2",
+      "sha256": "cd243561bbcd425b0b09bb0e338a2d1a356955b493378979dc2103dbf9b88317",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.3816,
+      "description": "13-op zero-const zero-compare 3-input unsigned median(a, b, c) over BitVec 64"
+    },
+    {
+      "name": "zero_cmp_unsigned_range_oracle_bv64",
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_range_oracle_bv64.smt2",
+      "sha256": "0a4359ad6c16647f667a5b6e8d4a599d27be7dd76810d468477938fbed72b059",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0641,
+      "description": "7-op depth-3 zero-const zero-compare unsigned range oracle MSB(res)==0 iff b <= a <= c over BitVec 64"
+    },
+    {
+      "name": "zero_cmp_signed_sat_add_bv64",
+      "file": "formal_proofs/smt2/zero_cmp_signed_sat_add_bv64.smt2",
+      "sha256": "c512a49c20265dbb691621a14d9b200958d9d5c8a274ab37030ac4c0187e3b96",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0237,
+      "description": "6-op depth-3 zero-vpcmpgt zero-vpsraq signed saturating add (vpaddsq) over BitVec 64"
+    },
+    {
+      "name": "zero_cmp_signed_sat_sub_bv64",
+      "file": "formal_proofs/smt2/zero_cmp_signed_sat_sub_bv64.smt2",
+      "sha256": "9a0d57edd3a3d7af240bc5a5c48a73a4f159e3c023fee6b8dbeb2aa61bbf1741",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0253,
+      "description": "6-op depth-3 zero-vpcmpgt zero-vpsraq signed saturating sub (vpsubsq) over BitVec 64"
+    },
+    {
+      "name": "zero_overflow_uavg_floor_bv64",
+      "file": "formal_proofs/smt2/zero_overflow_uavg_floor_bv64.smt2",
+      "sha256": "37aac6bcf233f3aa1f14417b8e85b9baa9530a16c8c01d4dc7c70244842f3519",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0463,
+      "description": "4-op depth-3 zero-overflow unsigned floor((a+b)/2) over BitVec 64"
+    },
+    {
+      "name": "zero_overflow_uavg_ceil_bv64",
+      "file": "formal_proofs/smt2/zero_overflow_uavg_ceil_bv64.smt2",
+      "sha256": "7328a13029b620d937a3068326f2dc0a553eafc95e3fa020c784b831fba85956",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.06,
+      "description": "4-op depth-3 zero-overflow unsigned ceil((a+b)/2) (vpavguq) over BitVec 64"
+    },
+    {
+      "name": "zero_cmp_unsigned_clamp_bv64",
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_clamp_bv64.smt2",
+      "sha256": "f1a02e5962ac27099bf48938250d23fbc85c81ddf10f84fbf8043e72495f1280",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0852,
+      "description": "8-op depth-6 zero-const zero-compare unsigned min(c, max(b, a)) over BitVec 64"
+    },
+    {
+      "name": "zero_cmp_signed_clamp_bv64",
+      "file": "formal_proofs/smt2/zero_cmp_signed_clamp_bv64.smt2",
+      "sha256": "4f2cbd9a2aec39a5d507d7597771ad8f3324b6244ad198e3c86535d72db25630",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0883,
+      "description": "8-op depth-6 zero-const zero-compare signed min_s(c, max_s(b, a)) over BitVec 64"
+    },
+    {
+      "name": "goldilocks64_mod_sub_zero_cmp",
+      "file": "formal_proofs/smt2/goldilocks64_mod_sub_zero_cmp.smt2",
+      "sha256": "8391eaeafb4f097d1a8cd661267407ee7212006c54a206799db46c1c037e6ba5",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0488,
+      "description": "5-op zero-compare Goldilocks-64 (a-b) mod (2^64-2^32+1)"
+    },
+    {
+      "name": "goldilocks64_mod_add_zero_cmp",
+      "file": "formal_proofs/smt2/goldilocks64_mod_add_zero_cmp.smt2",
+      "sha256": "888d6a48bbe802213bdf58bdb2686eba6a81d59734b2f317912041e39298dcf5",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0304,
+      "description": "7-op zero-compare Goldilocks-64 (a+b) mod (2^64-2^32+1) with 1-op vpandn second-carry"
+    },
+    {
+      "name": "mersenne61_mod_sub_3op",
+      "file": "formal_proofs/smt2/mersenne61_mod_sub_3op.smt2",
+      "sha256": "ae2b35df9fbbeb156a37a094fac6873182f71957926377756277da18098abb8c",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.036,
+      "description": "3-op depth-2 zero-compare Mersenne-61 (2^61-1) mod_sub"
+    },
+    {
+      "name": "mersenne61_mod_add_3op",
+      "file": "formal_proofs/smt2/mersenne61_mod_add_3op.smt2",
+      "sha256": "73936e03e0950c11491b2047671561f17d36b1b1aa1d1a87dd880349c0004ebe",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0299,
+      "description": "3-op depth-3 zero-compare Mersenne-61 (2^61-1) mod_add"
+    },
+    {
+      "name": "babybear31_mod_sub_3op",
+      "file": "formal_proofs/smt2/babybear31_mod_sub_3op.smt2",
+      "sha256": "08e614934cdc75510d2a49be847c46bb4babaa8280f93ebafb5afee3348dd8b7",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0319,
+      "description": "3-op depth-2 zero-compare BabyBear (2^31-2^27+1) mod_sub"
+    },
+    {
+      "name": "babybear31_mod_add_3op",
+      "file": "formal_proofs/smt2/babybear31_mod_add_3op.smt2",
+      "sha256": "baa08a48f6fb9a9c06461e7cc57f81308c4dc5392ed0870fed04ec7e991ce798",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0213,
+      "description": "3-op depth-3 zero-compare BabyBear (2^31-2^27+1) mod_add"
+    },
+    {
+      "name": "koalabear31_mod_sub_3op",
+      "file": "formal_proofs/smt2/koalabear31_mod_sub_3op.smt2",
+      "sha256": "06ec4d9392e4cd835833b866750518413f0bac10204aadca55e9d4b8d65e017f",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0282,
+      "description": "3-op depth-2 zero-compare KoalaBear (2^31-2^24+1) mod_sub"
+    },
+    {
+      "name": "koalabear31_mod_add_3op",
+      "file": "formal_proofs/smt2/koalabear31_mod_add_3op.smt2",
+      "sha256": "819e70ca5e4055b50e30a19ee0b4eafbbb584b1f1ea9a7e7b7fdf7b0cafc3f7f",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.021,
+      "description": "3-op depth-3 zero-compare KoalaBear (2^31-2^24+1) mod_add"
+    },
+    {
+      "name": "mlkem_kyber_mod_sub_3op",
+      "file": "formal_proofs/smt2/mlkem_kyber_mod_sub_3op.smt2",
+      "sha256": "88c2013cdb3295fd7feef7a4f52f260b1b9174b91ad4fb23e6a3260220699f1f",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0205,
+      "description": "3-op depth-2 zero-compare ML-KEM/Kyber (3329) mod_sub"
+    },
+    {
+      "name": "mlkem_kyber_mod_add_3op",
+      "file": "formal_proofs/smt2/mlkem_kyber_mod_add_3op.smt2",
+      "sha256": "e4f67ebc91e5b092fdda9f077e0af4a52c49c189bd954798abd81a87be44eb90",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0123,
+      "description": "3-op depth-3 zero-compare ML-KEM/Kyber (3329) mod_add"
+    },
+    {
+      "name": "qldpc_ibm_nature2024_bb_72_12_6_6x6_dist_ge_6",
+      "file": "formal_proofs/smt2/qldpc_ibm_nature2024_bb_72_12_6_6x6_dist_ge_6.smt2",
+      "sha256": "b95b62248f42fe8e96cf5cd64d01d13461f90dc3e9a3d37a49b25489fa028304",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.4984,
+      "description": "IBM_Nature2024_BB_[[72,12,6]]_6x6 weight-6 qLDPC formal UNSAT proof: no X-logical of weight <= 5 exists (proves d_X >= 6)"
+    },
+    {
+      "name": "qldpc_bb_72_8_6_6x6_dist_ge_6",
+      "file": "formal_proofs/smt2/qldpc_bb_72_8_6_6x6_dist_ge_6.smt2",
+      "sha256": "f30c0cbb1fea6a99b5076d9238b6e06a9a22b33428e4f97540984eb5c434ecc7",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.3131,
+      "description": "BB_[[72,8,6]]_6x6 weight-6 qLDPC formal UNSAT proof: no X-logical of weight <= 5 exists (proves d_X >= 6)"
+    },
+    {
+      "name": "qldpc_bb_18_4_4_3x3_dist_ge_4",
+      "file": "formal_proofs/smt2/qldpc_bb_18_4_4_3x3_dist_ge_4.smt2",
+      "sha256": "f0299062437a32cea4db8345ecba4fc6f8abde5e382bcdddb3d5ddc54f7cba65",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0063,
+      "description": "BB_[[18,4,4]]_3x3 weight-6 qLDPC formal UNSAT proof: no X-logical of weight <= 3 exists (proves d_X >= 4)"
+    },
+    {
+      "name": "qldpc_bb_36_8_4_6x3_dist_ge_4",
+      "file": "formal_proofs/smt2/qldpc_bb_36_8_4_6x3_dist_ge_4.smt2",
+      "sha256": "9350bec3d2e734232d2f5b8784b4ca9b3e52f168f9616235a935a469a41e812d",
+      "z3_replay_status": "unsat",
+      "replay_sec": 0.0162,
+      "description": "BB_[[36,8,4]]_6x3 weight-6 qLDPC formal UNSAT proof: no X-logical of weight <= 3 exists (proves d_X >= 4)"
+    }
+  ]
+}

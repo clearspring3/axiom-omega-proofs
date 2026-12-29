@@ -1,0 +1,531 @@
+{
+  "count": 17,
+  "theorems": [
+    {
+      "id": "omega_auto_thm_01",
+      "algebra_bridge": "BOS -> B",
+      "lhs_ops": 3,
+      "rhs_ops": 1,
+      "lhs_weight": 4,
+      "rhs_weight": 1,
+      "lhs_formula": "t0 = (a ^ b); t1 = (a >>_u 1); t2 = msb_blend(t0, a, t1)",
+      "rhs_formula": "t0 = (a ^ b)",
+      "rhs_program": [
+        [
+          0,
+          0,
+          1,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_01(uint64_t a, uint64_t b) {\n    uint64_t t0 = (a ^ b);\n    return t0;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0086s)",
+        "W=16": "UNSAT (0.0026s)",
+        "W=32": "UNSAT (0.0028s)",
+        "W=64": "UNSAT (0.0027s)",
+        "W=128": "UNSAT (0.0027s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_02",
+      "algebra_bridge": "BOS -> B",
+      "lhs_ops": 3,
+      "rhs_ops": 1,
+      "lhs_weight": 4,
+      "rhs_weight": 1,
+      "lhs_formula": "t0 = (a & b); t1 = (a >>_u 1); t2 = msb_blend(t0, a, t1)",
+      "rhs_formula": "t0 = (a & b)",
+      "rhs_program": [
+        [
+          1,
+          0,
+          1,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_02(uint64_t a, uint64_t b) {\n    uint64_t t0 = (a & b);\n    return t0;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0026s)",
+        "W=16": "UNSAT (0.0019s)",
+        "W=32": "UNSAT (0.0024s)",
+        "W=64": "UNSAT (0.0018s)",
+        "W=128": "UNSAT (0.0019s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_03",
+      "algebra_bridge": "BOS -> B",
+      "lhs_ops": 3,
+      "rhs_ops": 1,
+      "lhs_weight": 4,
+      "rhs_weight": 1,
+      "lhs_formula": "t0 = (a | b); t1 = (a >>_u 1); t2 = msb_blend(t0, a, t1)",
+      "rhs_formula": "t0 = (a | b)",
+      "rhs_program": [
+        [
+          2,
+          0,
+          1,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_03(uint64_t a, uint64_t b) {\n    uint64_t t0 = (a | b);\n    return t0;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0015s)",
+        "W=16": "UNSAT (0.0016s)",
+        "W=32": "UNSAT (0.0016s)",
+        "W=64": "UNSAT (0.0016s)",
+        "W=128": "UNSAT (0.0018s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_04",
+      "algebra_bridge": "AOS -> A",
+      "lhs_ops": 3,
+      "rhs_ops": 1,
+      "lhs_weight": 5,
+      "rhs_weight": 2,
+      "lhs_formula": "t0 = (a + b); t1 = (a >>_u 1); t2 = msb_blend(t0, a, t1)",
+      "rhs_formula": "t0 = (a + b)",
+      "rhs_program": [
+        [
+          3,
+          0,
+          1,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_04(uint64_t a, uint64_t b) {\n    uint64_t t0 = (a + b);\n    return t0;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0015s)",
+        "W=16": "UNSAT (0.0016s)",
+        "W=32": "UNSAT (0.0016s)",
+        "W=64": "UNSAT (0.0021s)",
+        "W=128": "UNSAT (0.0025s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_05",
+      "algebra_bridge": "AOS -> A",
+      "lhs_ops": 3,
+      "rhs_ops": 1,
+      "lhs_weight": 5,
+      "rhs_weight": 2,
+      "lhs_formula": "t0 = (a - b); t1 = (a >>_u 1); t2 = msb_blend(t0, a, t1)",
+      "rhs_formula": "t0 = (a - b)",
+      "rhs_program": [
+        [
+          4,
+          0,
+          1,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_05(uint64_t a, uint64_t b) {\n    uint64_t t0 = (a - b);\n    return t0;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0017s)",
+        "W=16": "UNSAT (0.0016s)",
+        "W=32": "UNSAT (0.0017s)",
+        "W=64": "UNSAT (0.0016s)",
+        "W=128": "UNSAT (0.0018s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_06",
+      "algebra_bridge": "BO -> O",
+      "lhs_ops": 3,
+      "rhs_ops": 1,
+      "lhs_weight": 4,
+      "rhs_weight": 2,
+      "lhs_formula": "t0 = (a ^ b); t1 = msb_blend(a, b, a); t2 = (t0 ^ t1)",
+      "rhs_formula": "t0 = msb_blend(b, a, a)",
+      "rhs_program": [
+        [
+          7,
+          1,
+          0,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_06(uint64_t a, uint64_t b) {\n    uint64_t t0 = (((int64_t)a < 0) ? a : b);\n    return t0;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0059s)",
+        "W=16": "UNSAT (0.0061s)",
+        "W=32": "UNSAT (0.0066s)",
+        "W=64": "UNSAT (0.0094s)",
+        "W=128": "UNSAT (0.0188s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_07",
+      "algebra_bridge": "BO -> O",
+      "lhs_ops": 3,
+      "rhs_ops": 1,
+      "lhs_weight": 4,
+      "rhs_weight": 2,
+      "lhs_formula": "t0 = (a | b); t1 = msb_blend(a, b, a); t2 = (t0 & t1)",
+      "rhs_formula": "t0 = msb_blend(a, b, a)",
+      "rhs_program": [
+        [
+          7,
+          0,
+          1,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_07(uint64_t a, uint64_t b) {\n    uint64_t t0 = (((int64_t)a < 0) ? b : a);\n    return t0;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0061s)",
+        "W=16": "UNSAT (0.0048s)",
+        "W=32": "UNSAT (0.0061s)",
+        "W=64": "UNSAT (0.0079s)",
+        "W=128": "UNSAT (0.0096s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_08",
+      "algebra_bridge": "AB -> B",
+      "lhs_ops": 3,
+      "rhs_ops": 1,
+      "lhs_weight": 5,
+      "rhs_weight": 1,
+      "lhs_formula": "t0 = (a - b); t1 = (~a & b); t2 = (t0 + t1)",
+      "rhs_formula": "t0 = (~b & a)",
+      "rhs_program": [
+        [
+          5,
+          1,
+          0,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_08(uint64_t a, uint64_t b) {\n    uint64_t t0 = ((~b) & a);\n    return t0;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0098s)",
+        "W=16": "UNSAT (0.0147s)",
+        "W=32": "UNSAT (0.0208s)",
+        "W=64": "UNSAT (0.0345s)",
+        "W=128": "UNSAT (0.0700s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_09",
+      "algebra_bridge": "ABO -> BO",
+      "lhs_ops": 3,
+      "rhs_ops": 3,
+      "lhs_weight": 5,
+      "rhs_weight": 4,
+      "lhs_formula": "t0 = (a & b); t1 = msb_blend(a, t0, a); t2 = (a - t1)",
+      "rhs_formula": "t0 = (~b & a); t1 = msb_blend(b, a, a); t2 = (t0 & t1)",
+      "rhs_program": [
+        [
+          5,
+          1,
+          0,
+          0
+        ],
+        [
+          7,
+          1,
+          0,
+          0
+        ],
+        [
+          1,
+          2,
+          3,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_09(uint64_t a, uint64_t b) {\n    uint64_t t0 = ((~b) & a);\n    uint64_t t1 = (((int64_t)a < 0) ? a : b);\n    uint64_t t2 = (t0 & t1);\n    return t2;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0100s)",
+        "W=16": "UNSAT (0.0139s)",
+        "W=32": "UNSAT (0.0202s)",
+        "W=64": "UNSAT (0.0386s)",
+        "W=128": "UNSAT (0.0721s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_10",
+      "algebra_bridge": "AO -> BO",
+      "lhs_ops": 3,
+      "rhs_ops": 3,
+      "lhs_weight": 6,
+      "rhs_weight": 4,
+      "lhs_formula": "t0 = (a - b); t1 = msb_blend(a, t0, a); t2 = (a - t1)",
+      "rhs_formula": "t0 = (a ^ b); t1 = msb_blend(a, t0, a); t2 = (a ^ t1)",
+      "rhs_program": [
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          7,
+          0,
+          2,
+          0
+        ],
+        [
+          0,
+          0,
+          3,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_10(uint64_t a, uint64_t b) {\n    uint64_t t0 = (a ^ b);\n    uint64_t t1 = (((int64_t)a < 0) ? t0 : a);\n    uint64_t t2 = (a ^ t1);\n    return t2;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0065s)",
+        "W=16": "UNSAT (0.0064s)",
+        "W=32": "UNSAT (0.0092s)",
+        "W=64": "UNSAT (0.0171s)",
+        "W=128": "UNSAT (0.0440s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_11",
+      "algebra_bridge": "AB -> B",
+      "lhs_ops": 2,
+      "rhs_ops": 1,
+      "lhs_weight": 3,
+      "rhs_weight": 1,
+      "lhs_formula": "t0 = (a & b); t1 = (b - t0)",
+      "rhs_formula": "t0 = (~a & b)",
+      "rhs_program": [
+        [
+          5,
+          0,
+          1,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_11(uint64_t a, uint64_t b) {\n    uint64_t t0 = ((~a) & b);\n    return t0;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0107s)",
+        "W=16": "UNSAT (0.0133s)",
+        "W=32": "UNSAT (0.0168s)",
+        "W=64": "UNSAT (0.0274s)",
+        "W=128": "UNSAT (0.0671s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_12",
+      "algebra_bridge": "ABO -> BO",
+      "lhs_ops": 3,
+      "rhs_ops": 3,
+      "lhs_weight": 5,
+      "rhs_weight": 4,
+      "lhs_formula": "t0 = (a | b); t1 = msb_blend(a, b, a); t2 = (t0 - t1)",
+      "rhs_formula": "t0 = (a & b); t1 = msb_blend(b, a, a); t2 = (t0 ^ t1)",
+      "rhs_program": [
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          7,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          3,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_12(uint64_t a, uint64_t b) {\n    uint64_t t0 = (a & b);\n    uint64_t t1 = (((int64_t)a < 0) ? a : b);\n    uint64_t t2 = (t0 ^ t1);\n    return t2;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0094s)",
+        "W=16": "UNSAT (0.0119s)",
+        "W=32": "UNSAT (0.0216s)",
+        "W=64": "UNSAT (0.0324s)",
+        "W=128": "UNSAT (0.0591s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_13",
+      "algebra_bridge": "AO -> O",
+      "lhs_ops": 3,
+      "rhs_ops": 1,
+      "lhs_weight": 6,
+      "rhs_weight": 2,
+      "lhs_formula": "t0 = (a + b); t1 = msb_blend(a, b, b); t2 = (t0 - t1)",
+      "rhs_formula": "t0 = msb_blend(b, a, b)",
+      "rhs_program": [
+        [
+          7,
+          1,
+          0,
+          1
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_13(uint64_t a, uint64_t b) {\n    uint64_t t0 = (((int64_t)b < 0) ? a : b);\n    return t0;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0110s)",
+        "W=16": "UNSAT (0.0167s)",
+        "W=32": "UNSAT (0.0225s)",
+        "W=64": "UNSAT (0.0412s)",
+        "W=128": "UNSAT (0.0862s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_14",
+      "algebra_bridge": "ABO -> BO",
+      "lhs_ops": 3,
+      "rhs_ops": 3,
+      "lhs_weight": 5,
+      "rhs_weight": 4,
+      "lhs_formula": "t0 = msb_blend(a, b, a); t1 = (a & b); t2 = (t0 - t1)",
+      "rhs_formula": "t0 = (a & b); t1 = msb_blend(a, b, a); t2 = (t0 ^ t1)",
+      "rhs_program": [
+        [
+          1,
+          0,
+          1,
+          0
+        ],
+        [
+          7,
+          0,
+          1,
+          0
+        ],
+        [
+          0,
+          2,
+          3,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_14(uint64_t a, uint64_t b) {\n    uint64_t t0 = (a & b);\n    uint64_t t1 = (((int64_t)a < 0) ? b : a);\n    uint64_t t2 = (t0 ^ t1);\n    return t2;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0120s)",
+        "W=16": "UNSAT (0.0123s)",
+        "W=32": "UNSAT (0.0277s)",
+        "W=64": "UNSAT (0.0268s)",
+        "W=128": "UNSAT (0.0457s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_15",
+      "algebra_bridge": "ABO -> BO",
+      "lhs_ops": 3,
+      "rhs_ops": 3,
+      "lhs_weight": 5,
+      "rhs_weight": 4,
+      "lhs_formula": "t0 = (a | b); t1 = msb_blend(a, t0, a); t2 = (t1 - a)",
+      "rhs_formula": "t0 = (~a & b); t1 = msb_blend(a, b, a); t2 = (t0 & t1)",
+      "rhs_program": [
+        [
+          5,
+          0,
+          1,
+          0
+        ],
+        [
+          7,
+          0,
+          1,
+          0
+        ],
+        [
+          1,
+          2,
+          3,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_15(uint64_t a, uint64_t b) {\n    uint64_t t0 = ((~a) & b);\n    uint64_t t1 = (((int64_t)a < 0) ? b : a);\n    uint64_t t2 = (t0 & t1);\n    return t2;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0105s)",
+        "W=16": "UNSAT (0.0137s)",
+        "W=32": "UNSAT (0.0209s)",
+        "W=64": "UNSAT (0.0364s)",
+        "W=128": "UNSAT (0.0835s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_16",
+      "algebra_bridge": "ABO -> BO",
+      "lhs_ops": 3,
+      "rhs_ops": 3,
+      "lhs_weight": 5,
+      "rhs_weight": 4,
+      "lhs_formula": "t0 = (a | b); t1 = msb_blend(a, t0, t0); t2 = (t1 - a)",
+      "rhs_formula": "t0 = (a | b); t1 = msb_blend(a, t0, t0); t2 = (a ^ t1)",
+      "rhs_program": [
+        [
+          2,
+          0,
+          1,
+          0
+        ],
+        [
+          7,
+          0,
+          2,
+          2
+        ],
+        [
+          0,
+          0,
+          3,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_16(uint64_t a, uint64_t b) {\n    uint64_t t0 = (a | b);\n    uint64_t t1 = (((int64_t)t0 < 0) ? t0 : a);\n    uint64_t t2 = (a ^ t1);\n    return t2;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0111s)",
+        "W=16": "UNSAT (0.0108s)",
+        "W=32": "UNSAT (0.0142s)",
+        "W=64": "UNSAT (0.0226s)",
+        "W=128": "UNSAT (0.0513s)"
+      }
+    },
+    {
+      "id": "omega_auto_thm_17",
+      "algebra_bridge": "AO -> BO",
+      "lhs_ops": 3,
+      "rhs_ops": 3,
+      "lhs_weight": 6,
+      "rhs_weight": 4,
+      "lhs_formula": "t0 = (a + a); t1 = msb_blend(a, t0, b); t2 = (t1 - a)",
+      "rhs_formula": "t0 = (a ^ b); t1 = msb_blend(b, t0, b); t2 = (b ^ t1)",
+      "rhs_program": [
+        [
+          0,
+          0,
+          1,
+          0
+        ],
+        [
+          7,
+          1,
+          2,
+          1
+        ],
+        [
+          0,
+          1,
+          3,
+          0
+        ]
+      ],
+      "c99_rhs": "static inline uint64_t omega_auto_thm_17(uint64_t a, uint64_t b) {\n    uint64_t t0 = (a ^ b);\n    uint64_t t1 = (((int64_t)b < 0) ? t0 : b);\n    uint64_t t2 = (b ^ t1);\n    return t2;\n}",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0132s)",
+        "W=16": "UNSAT (0.0141s)",
+        "W=32": "UNSAT (0.0172s)",
+        "W=64": "UNSAT (0.0156s)",
+        "W=128": "UNSAT (0.0278s)"
+      }
+    }
+  ]
+}

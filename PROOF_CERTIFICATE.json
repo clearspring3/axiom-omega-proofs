@@ -1,0 +1,682 @@
+{
+  "auditor": "AXIOM-OMEGA Zero-Shortcut Master Auditor",
+  "algebras": [
+    {
+      "file": "discoveries/sedenion_world_record/sedenion_rank108_exact_Q.json",
+      "rank": 108,
+      "dims": [
+        16,
+        16,
+        16
+      ],
+      "coords_verified": 4096,
+      "denominators": [
+        1,
+        2,
+        4
+      ],
+      "sha256": "5024fe3eb0c42919",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "sedenion_r108"
+    },
+    {
+      "file": "discoveries/sedenion_world_record/pathion32_rank432_exact_Q.json",
+      "rank": 432,
+      "dims": [
+        32,
+        32,
+        32
+      ],
+      "coords_verified": 32768,
+      "denominators": [
+        1,
+        2,
+        4
+      ],
+      "sha256": "77843d3f29aee3eb",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "pathion32_r432"
+    },
+    {
+      "file": "discoveries/clifford_exact_q/cl30_pauli_omega_exact_Q.json",
+      "rank": 21,
+      "dims": [
+        8,
+        8,
+        8
+      ],
+      "coords_verified": 512,
+      "denominators": [
+        1,
+        2
+      ],
+      "sha256": "82985a4adb512ddb",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "cl30_pauli_r21"
+    },
+    {
+      "file": "discoveries/clifford_exact_q/cl31_dirac_omega_exact_Q.json",
+      "rank": 49,
+      "dims": [
+        16,
+        16,
+        16
+      ],
+      "coords_verified": 4096,
+      "denominators": [
+        1,
+        4
+      ],
+      "sha256": "93ed453ad60c65c9",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "cl31_dirac_r49"
+    },
+    {
+      "file": "discoveries/clifford_exact_q/cl13_spacetime_omega_exact_Q.json",
+      "rank": 56,
+      "dims": [
+        16,
+        16,
+        16
+      ],
+      "coords_verified": 4096,
+      "denominators": [
+        1,
+        2
+      ],
+      "sha256": "74e9366f8024cc6c",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "cl13_space_r56"
+    },
+    {
+      "file": "discoveries/clifford_exact_q/mm2_quat_rank56_pure_unit_Z.json",
+      "rank": 56,
+      "dims": [
+        16,
+        16,
+        16
+      ],
+      "coords_verified": 4096,
+      "denominators": [
+        1
+      ],
+      "sha256": "752560e26ab605e2",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "mm2_quat_r56"
+    },
+    {
+      "file": "discoveries/clifford_exact_q/pga301_omega_exact_Q.json",
+      "rank": 56,
+      "dims": [
+        16,
+        16,
+        16
+      ],
+      "coords_verified": 4096,
+      "denominators": [
+        1,
+        2
+      ],
+      "sha256": "aa7ea4e9c6aab9b5",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "pga301_r56"
+    },
+    {
+      "file": "discoveries/clifford_exact_q/cga41_conformal3d_omega_exact_Q.json",
+      "rank": 147,
+      "dims": [
+        32,
+        32,
+        32
+      ],
+      "coords_verified": 32768,
+      "denominators": [
+        1,
+        2,
+        4
+      ],
+      "sha256": "bb9754e0ec73254b",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "cga41_r147"
+    },
+    {
+      "file": "discoveries/lie_algebras/sl3_lie_rank22_pure_Z.json",
+      "rank": 22,
+      "dims": [
+        8,
+        8,
+        8
+      ],
+      "coords_verified": 512,
+      "denominators": [
+        1
+      ],
+      "sha256": "dc48a7271cc3dd6d",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "sl3_lie_r22"
+    },
+    {
+      "file": "discoveries/lie_algebras/so5_lie_rank36_exact_Q.json",
+      "rank": 36,
+      "dims": [
+        10,
+        10,
+        10
+      ],
+      "coords_verified": 1000,
+      "denominators": [
+        1,
+        2,
+        4
+      ],
+      "sha256": "18d0d40f1d5d748a",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "so5_lie_r36"
+    },
+    {
+      "file": "discoveries/clifford_exact_q/dual_complex_omega_exact_Q.json",
+      "rank": 7,
+      "dims": [
+        4,
+        4,
+        4
+      ],
+      "coords_verified": 64,
+      "denominators": [
+        1,
+        2,
+        3,
+        5,
+        6,
+        8,
+        12,
+        16,
+        24,
+        30,
+        48
+      ],
+      "sha256": "03eee1f7e6d2cef4",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "dual_complex_r7"
+    },
+    {
+      "file": "discoveries/exotic_algebras/dual_quat_rank24_exact_Q.json",
+      "rank": 24,
+      "dims": [
+        8,
+        8,
+        8
+      ],
+      "coords_verified": 512,
+      "denominators": [
+        1
+      ],
+      "sha256": "8d9faea3f6613d69",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "dual_quat_r24"
+    },
+    {
+      "file": "discoveries/exotic_algebras/g2_lie_rank154_pure_Z.json",
+      "rank": 154,
+      "dims": [
+        14,
+        14,
+        14
+      ],
+      "coords_verified": 2744,
+      "denominators": [
+        1
+      ],
+      "sha256": "f7f84499acbd6781",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "g2_lie_r154"
+    },
+    {
+      "file": "discoveries/exotic_algebras/jordan_h3_complex_rank24_exact_Q.json",
+      "rank": 24,
+      "dims": [
+        9,
+        9,
+        9
+      ],
+      "coords_verified": 729,
+      "denominators": [
+        1,
+        2,
+        4
+      ],
+      "sha256": "46e5c6f7c351821f",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "jordan_h3_complex_r24"
+    },
+    {
+      "file": "discoveries/exotic_algebras/jordan_h3_real_rank13_exact_Q.json",
+      "rank": 13,
+      "dims": [
+        6,
+        6,
+        6
+      ],
+      "coords_verified": 216,
+      "denominators": [
+        1
+      ],
+      "sha256": "9f22dd28929a17c4",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "jordan_h3_real_r13"
+    },
+    {
+      "file": "discoveries/exotic_algebras/jordan_h4_real_rank26_exact_Q.json",
+      "rank": 26,
+      "dims": [
+        10,
+        10,
+        10
+      ],
+      "coords_verified": 1000,
+      "denominators": [
+        1,
+        2
+      ],
+      "sha256": "280d8e39ccc66370",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "jordan_h4_real_r26"
+    },
+    {
+      "file": "discoveries/exotic_algebras/octonion_rank31_exact_Q.json",
+      "rank": 31,
+      "dims": [
+        8,
+        8,
+        8
+      ],
+      "coords_verified": 512,
+      "denominators": [
+        1,
+        2,
+        4
+      ],
+      "sha256": "b170a92574317a8b",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "octonion_r31"
+    },
+    {
+      "file": "discoveries/exotic_algebras/sl4_lie_rank74_exact_Q.json",
+      "rank": 74,
+      "dims": [
+        15,
+        15,
+        15
+      ],
+      "coords_verified": 3375,
+      "denominators": [
+        1,
+        2,
+        4,
+        8,
+        44,
+        88
+      ],
+      "sha256": "8c2b35ceca951b31",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "sl4_lie_r74"
+    },
+    {
+      "file": "discoveries/exotic_algebras/so6_lie_rank96_exact_Q.json",
+      "rank": 96,
+      "dims": [
+        15,
+        15,
+        15
+      ],
+      "coords_verified": 3375,
+      "denominators": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "sha256": "a9030fbb97ea5196",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "so6_lie_r96"
+    },
+    {
+      "file": "discoveries/exotic_algebras/split_octonion_rank22_exact_Q.json",
+      "rank": 22,
+      "dims": [
+        8,
+        8,
+        8
+      ],
+      "coords_verified": 512,
+      "denominators": [
+        1
+      ],
+      "sha256": "8d750748c4ec1090",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "split_octonion_r22"
+    }
+  ],
+  "smt2_replays": [
+    {
+      "file": "formal_proofs/smt2/babybear31_mod_add_3op.smt2",
+      "sha256": "39b221ca5cfd6563",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/babybear31_mod_sub_3op.smt2",
+      "sha256": "2324bc68f4da4f19",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/goldilocks64_mod_add_zero_cmp.smt2",
+      "sha256": "987297ee79a9dd9c",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/goldilocks64_mod_sub_zero_cmp.smt2",
+      "sha256": "ca9a592aca9f2fa9",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/koalabear31_mod_add_3op.smt2",
+      "sha256": "773bde6b4ffd0f8f",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/koalabear31_mod_sub_3op.smt2",
+      "sha256": "10be941bed8b3fd0",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/mersenne61_mod_add_3op.smt2",
+      "sha256": "958f0fb3c2abd760",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/mersenne61_mod_sub_3op.smt2",
+      "sha256": "fe27361caf0efa8c",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/mlkem_kyber_mod_add_3op.smt2",
+      "sha256": "86096aca20addd6a",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/mlkem_kyber_mod_sub_3op.smt2",
+      "sha256": "399444b40fd26e89",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_bb_18_4_4_3x3_dist_ge_4.smt2",
+      "sha256": "baedab56c5c13d22",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_bb_36_8_4_6x3_dist_ge_4.smt2",
+      "sha256": "e6569aa54debc408",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_bb_72_8_6_6x6_dist_ge_6.smt2",
+      "sha256": "658c02f579645395",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_ibm_nature2024_bb_72_12_6_6x6_dist_ge_6.smt2",
+      "sha256": "8fa2d81f2514a9c1",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_mixedbb_54_8_6_9x3_dist_ge_6.smt2",
+      "sha256": "6ba27ba02c28daa3",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_mixedbb_84_12_6_7x6_dist_ge_6.smt2",
+      "sha256": "dadac3b3cc8b68ff",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_cmp_signed_abs_diff_bv64.smt2",
+      "sha256": "a74b1ad1a88da9ae",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_cmp_signed_clamp_bv64.smt2",
+      "sha256": "60b81b379edc7744",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_cmp_signed_sat_add_bv64.smt2",
+      "sha256": "7022b4294dab20f0",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_cmp_signed_sat_sub_bv64.smt2",
+      "sha256": "85ea6e3267e05c91",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_cmp_slt_msb_oracle_bv64.smt2",
+      "sha256": "504d3310719f7ec4",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_cmp_uadd_carry_msb_oracle_bv64.smt2",
+      "sha256": "a243c01731e6ce2d",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_cmp_ult_msb_oracle_bv64.smt2",
+      "sha256": "59ee18e0e94d66c3",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_abs_diff_bv64.smt2",
+      "sha256": "afa7852d58526db8",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_clamp_bv64.smt2",
+      "sha256": "0a8536ccb7cad468",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_max_bv64.smt2",
+      "sha256": "d56062ad382f10de",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_median3_bv64.smt2",
+      "sha256": "8e772255547d3fe9",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_min_bv64.smt2",
+      "sha256": "e3a443c18376b7b9",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_range_oracle_bv64.smt2",
+      "sha256": "413ab2acbc0eb30b",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_sat_add_bv64.smt2",
+      "sha256": "6a4b5296c4bd3a69",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_cmp_unsigned_sat_sub_bv64.smt2",
+      "sha256": "99f3c4cb6f929884",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_overflow_uavg_ceil_bv64.smt2",
+      "sha256": "0248894017a67855",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/zero_overflow_uavg_floor_bv64.smt2",
+      "sha256": "4f7067012778c187",
+      "status": "UNSAT_REPLAYED"
+    }
+  ],
+  "quantum_tcount": [
+    {
+      "benchmark": "ccz_3q",
+      "n_qubits": 3,
+      "t_orig": 7,
+      "t_opt": 7,
+      "status": "EXACT_UNITARY_VERIFIED"
+    },
+    {
+      "benchmark": "shared_ccz_pair_4q",
+      "n_qubits": 4,
+      "t_orig": 8,
+      "t_opt": 7,
+      "status": "EXACT_UNITARY_VERIFIED"
+    },
+    {
+      "benchmark": "toffoli_cascade_5q",
+      "n_qubits": 5,
+      "t_orig": 11,
+      "t_opt": 11,
+      "status": "EXACT_UNITARY_VERIFIED"
+    },
+    {
+      "benchmark": "grover_quad_ccz_6q",
+      "n_qubits": 6,
+      "t_orig": 16,
+      "t_opt": 15,
+      "status": "EXACT_UNITARY_VERIFIED"
+    },
+    {
+      "benchmark": "gf2_3_mult_oracle_9q",
+      "n_qubits": 9,
+      "t_orig": 36,
+      "t_opt": 29,
+      "status": "EXACT_UNITARY_VERIFIED"
+    },
+    {
+      "benchmark": "mm2_f2_quantum_oracle_12q",
+      "n_qubits": 12,
+      "t_orig": 32,
+      "t_opt": 31,
+      "status": "EXACT_UNITARY_VERIFIED"
+    },
+    {
+      "benchmark": "uccsd_cubic_trotter_8q",
+      "n_qubits": 8,
+      "t_orig": 22,
+      "t_opt": 21,
+      "status": "EXACT_UNITARY_VERIFIED"
+    },
+    {
+      "benchmark": "ripple_carry_phase_10q",
+      "n_qubits": 10,
+      "t_orig": 20,
+      "t_opt": 19,
+      "status": "EXACT_UNITARY_VERIFIED"
+    },
+    {
+      "benchmark": "gf2_4_aes_mult_oracle_12q",
+      "n_qubits": 12,
+      "t_orig": 58,
+      "t_opt": 49,
+      "status": "EXACT_UNITARY_VERIFIED"
+    },
+    {
+      "benchmark": "mod5_cubic_oracle_5q",
+      "n_qubits": 5,
+      "t_orig": 15,
+      "t_opt": 7,
+      "status": "EXACT_UNITARY_VERIFIED"
+    }
+  ],
+  "quantum_qldpc": [
+    {
+      "code": "IBM_Nature2024_BB_[[72,12,6]]_6x6",
+      "n": 72,
+      "k": 12,
+      "d": 6,
+      "kd2_over_n": 6.0,
+      "status": "CSS_AND_WITNESS_VERIFIED"
+    },
+    {
+      "code": "MixedBB_[[54,8,6]]_9x3",
+      "n": 54,
+      "k": 8,
+      "d": 6,
+      "kd2_over_n": 5.3333,
+      "status": "CSS_AND_WITNESS_VERIFIED"
+    },
+    {
+      "code": "MixedBB_[[84,12,6]]_7x6",
+      "n": 84,
+      "k": 12,
+      "d": 6,
+      "kd2_over_n": 5.1429,
+      "status": "CSS_AND_WITNESS_VERIFIED"
+    },
+    {
+      "code": "BB_[[72,8,6]]_6x6",
+      "n": 72,
+      "k": 8,
+      "d": 6,
+      "kd2_over_n": 4.0,
+      "status": "CSS_AND_WITNESS_VERIFIED"
+    },
+    {
+      "code": "BB_[[18,4,4]]_3x3",
+      "n": 18,
+      "k": 4,
+      "d": 4,
+      "kd2_over_n": 3.5556,
+      "status": "CSS_AND_WITNESS_VERIFIED"
+    },
+    {
+      "code": "BB_[[36,8,4]]_6x3",
+      "n": 36,
+      "k": 8,
+      "d": 4,
+      "kd2_over_n": 3.5556,
+      "status": "CSS_AND_WITNESS_VERIFIED"
+    },
+    {
+      "code": "BB_[[54,12,4]]_9x3",
+      "n": 54,
+      "k": 12,
+      "d": 4,
+      "kd2_over_n": 3.5556,
+      "status": "CSS_AND_WITNESS_VERIFIED"
+    },
+    {
+      "code": "BB_[[72,16,4]]_6x6",
+      "n": 72,
+      "k": 16,
+      "d": 4,
+      "kd2_over_n": 3.5556,
+      "status": "CSS_AND_WITNESS_VERIFIED"
+    },
+    {
+      "code": "BB_[[36,4,4]]_6x3",
+      "n": 36,
+      "k": 4,
+      "d": 4,
+      "kd2_over_n": 1.7778,
+      "status": "CSS_AND_WITNESS_VERIFIED"
+    }
+  ],
+  "avx2_silicon": {
+    "kernels_verified": 13,
+    "max_block32_speedup_x": 4.072,
+    "sha256": "2df351cd4c28f793",
+    "status": "SILICON_VERIFIED"
+  },
+  "all_passed": true,
+  "total_exact_tensor_coords_verified": 101079,
+  "elapsed_sec": 4.276
+}

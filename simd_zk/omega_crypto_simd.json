@@ -1,0 +1,407 @@
+{
+  "universal_zero_compare_count": 17,
+  "zk_pqc_field_count": 10,
+  "universal_theorems": [
+    {
+      "theorem": "zero_cmp_ult_msb_oracle",
+      "description": "3-op, depth-2, zero-constant, zero-compare universal unsigned (a < b) MSB oracle: MSB(res) == (a <_u b)!",
+      "n_inputs": 2,
+      "op_count": 3,
+      "critical_depth": 2,
+      "constants_used": 0,
+      "uses_vpcmpgt": false,
+      "formula": "t0 = a - b; t1 = a ^ b; res = msb_blend(t0, b, t1)  [MSB(res) == (a <_u b)]",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0167s)",
+        "W=16": "UNSAT (0.0106s)",
+        "W=32": "UNSAT (0.0139s)",
+        "W=64": "UNSAT (0.0221s)",
+        "W=128": "UNSAT (0.0468s)"
+      }
+    },
+    {
+      "theorem": "zero_cmp_uadd_carry_msb_oracle",
+      "description": "3-op, depth-2, zero-constant, zero-compare universal unsigned carry-out MSB oracle: MSB(res) == carry(a + b)!",
+      "n_inputs": 2,
+      "op_count": 3,
+      "critical_depth": 2,
+      "constants_used": 0,
+      "uses_vpcmpgt": false,
+      "formula": "s = a + b; x = s ^ a; res = msb_blend(b, a, x)  [MSB(res) == carry(a + b)]",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0122s)",
+        "W=16": "UNSAT (0.0096s)",
+        "W=32": "UNSAT (0.0126s)",
+        "W=64": "UNSAT (0.0201s)",
+        "W=128": "UNSAT (0.0373s)"
+      }
+    },
+    {
+      "theorem": "zero_cmp_unsigned_abs_diff",
+      "description": "5-op, depth-3, zero-constant, zero-compare 64-bit unsigned |a - b| (missing from AVX2 & AVX-512)!",
+      "n_inputs": 2,
+      "op_count": 5,
+      "critical_depth": 3,
+      "constants_used": 0,
+      "uses_vpcmpgt": false,
+      "formula": "d0 = a - b; d1 = b - a; x = a ^ b; m = msb_blend(d0, b, x); res = msb_blend(d0, d1, m)",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0150s)",
+        "W=16": "UNSAT (0.0202s)",
+        "W=32": "UNSAT (0.0276s)",
+        "W=64": "UNSAT (0.0559s)",
+        "W=128": "UNSAT (0.1290s)"
+      }
+    },
+    {
+      "theorem": "zero_cmp_unsigned_sat_sub_5op",
+      "description": "5-op, depth-3, zero-constant, zero-compare 64-bit unsigned saturating sub max(0, a-b)!",
+      "n_inputs": 2,
+      "op_count": 5,
+      "critical_depth": 3,
+      "constants_used": 0,
+      "uses_vpcmpgt": false,
+      "formula": "d = a - b; z = a ^ a; x = a ^ b; m = msb_blend(d, b, x); res = msb_blend(d, z, m)",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0110s)",
+        "W=16": "UNSAT (0.0120s)",
+        "W=32": "UNSAT (0.0225s)",
+        "W=64": "UNSAT (0.0498s)",
+        "W=128": "UNSAT (0.1274s)"
+      }
+    },
+    {
+      "theorem": "zero_cmp_unsigned_sat_add_5op",
+      "description": "5-op, depth-3, zero-constant, zero-vpcmpgt 64-bit unsigned saturating add min(2^W-1, a+b)!",
+      "n_inputs": 2,
+      "op_count": 5,
+      "critical_depth": 3,
+      "constants_used": 0,
+      "uses_vpcmpgt": false,
+      "formula": "s = a + b; x = s ^ a; all1 = (a == a); m = msb_blend(b, a, x); res = msb_blend(s, all1, m)",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0104s)",
+        "W=16": "UNSAT (0.0114s)",
+        "W=32": "UNSAT (0.0215s)",
+        "W=64": "UNSAT (0.0277s)",
+        "W=128": "UNSAT (0.0558s)"
+      }
+    },
+    {
+      "theorem": "zero_cmp_slt_msb_oracle",
+      "description": "3-op, depth-2, zero-constant, zero-compare universal SIGNED (a <_s b) MSB oracle!",
+      "n_inputs": 2,
+      "op_count": 3,
+      "critical_depth": 2,
+      "constants_used": 0,
+      "uses_vpcmpgt": false,
+      "formula": "d = a - b; x = a ^ b; res = msb_blend(d, a, x)  [MSB(res) == (a <_s b)]",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0097s)",
+        "W=16": "UNSAT (0.0129s)",
+        "W=32": "UNSAT (0.0154s)",
+        "W=64": "UNSAT (0.0266s)",
+        "W=128": "UNSAT (0.0711s)"
+      }
+    },
+    {
+      "theorem": "zero_cmp_signed_abs_diff",
+      "description": "5-op, depth-3, zero-constant, zero-compare exact signed |a - b| (unsigned output, safe at INT_MIN)!",
+      "n_inputs": 2,
+      "op_count": 5,
+      "critical_depth": 3,
+      "constants_used": 0,
+      "uses_vpcmpgt": false,
+      "formula": "d0 = a - b; d1 = b - a; x = a ^ b; m = msb_blend(d0, a, x); res = msb_blend(d0, d1, m)",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0129s)",
+        "W=16": "UNSAT (0.0239s)",
+        "W=32": "UNSAT (0.0323s)",
+        "W=64": "UNSAT (0.0786s)",
+        "W=128": "UNSAT (0.1128s)"
+      }
+    },
+    {
+      "theorem": "zero_cmp_unsigned_cas_lo",
+      "description": "Zero-const, zero-compare 64-bit Compare-And-Swap lower output (shares 3-op oracle with CAS hi -> 5 ops total for BOTH!)",
+      "n_inputs": 2,
+      "op_count": 4,
+      "critical_depth": 3,
+      "constants_used": 0,
+      "uses_vpcmpgt": false,
+      "formula": "d = a - b; x = a ^ b; m = msb_blend(d, b, x); lo = msb_blend(b, a, m)",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0128s)",
+        "W=16": "UNSAT (0.0150s)",
+        "W=32": "UNSAT (0.0265s)",
+        "W=64": "UNSAT (0.0322s)",
+        "W=128": "UNSAT (0.0755s)"
+      }
+    },
+    {
+      "theorem": "zero_cmp_unsigned_cas_hi",
+      "description": "Zero-const, zero-compare 64-bit Compare-And-Swap upper output (shares 3-op oracle with CAS lo -> 5 ops total for BOTH!)",
+      "n_inputs": 2,
+      "op_count": 4,
+      "critical_depth": 3,
+      "constants_used": 0,
+      "uses_vpcmpgt": false,
+      "formula": "d = a - b; x = a ^ b; m = msb_blend(d, b, x); hi = msb_blend(a, b, m)",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0110s)",
+        "W=16": "UNSAT (0.0159s)",
+        "W=32": "UNSAT (0.0293s)",
+        "W=64": "UNSAT (0.0520s)",
+        "W=128": "UNSAT (0.0895s)"
+      }
+    },
+    {
+      "theorem": "zero_cmp_unsigned_median3",
+      "description": "13-op, 0-constant, 0-vpcmpgt universal 3-input unsigned median(a, b, c) using shared CAS!",
+      "n_inputs": 3,
+      "op_count": 13,
+      "critical_depth": 9,
+      "constants_used": 0,
+      "uses_vpcmpgt": false,
+      "formula": "(lo1, hi1) = ucas(a, b); t = umin(hi1, c); res = umax(lo1, t)",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0403s)",
+        "W=16": "UNSAT (0.0821s)",
+        "W=32": "UNSAT (0.1632s)",
+        "W=64": "UNSAT (0.3972s)",
+        "W=128": "UNSAT (1.6026s)"
+      }
+    },
+    {
+      "theorem": "zero_cmp_unsigned_outside_range_msb",
+      "description": "7-op, depth-3, zero-constant, zero-compare 3-input unsigned range oracle: MSB(res)==0 iff lo <=_u x <=_u hi!",
+      "n_inputs": 3,
+      "op_count": 7,
+      "critical_depth": 3,
+      "constants_used": 0,
+      "uses_vpcmpgt": false,
+      "formula": "m1 = msb_blend(x-lo, lo, x^lo); m2 = msb_blend(hi-x, x, hi^x); res = m1 | m2  [MSB==0 iff lo<=x<=hi]",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0150s)",
+        "W=16": "UNSAT (0.0202s)",
+        "W=32": "UNSAT (0.0328s)",
+        "W=64": "UNSAT (0.0625s)",
+        "W=128": "UNSAT (0.1818s)"
+      }
+    },
+    {
+      "theorem": "zero_cmp_signed_sat_add_6op",
+      "description": "6-op, depth-3, zero-vpcmpgt, zero-vpsraq signed saturating add (vpaddsq, missing from AVX2/AVX-512)!",
+      "n_inputs": 2,
+      "op_count": 6,
+      "critical_depth": 3,
+      "constants_used": 2,
+      "uses_vpcmpgt": false,
+      "formula": "s = a + b; ovf = (s ^ a) & (s ^ b); sat = msb_blend(INT_MAX, INT_MIN, a); res = msb_blend(s, sat, ovf)",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0100s)",
+        "W=16": "UNSAT (0.0105s)",
+        "W=32": "UNSAT (0.0124s)",
+        "W=64": "UNSAT (0.0166s)",
+        "W=128": "UNSAT (0.0368s)"
+      }
+    },
+    {
+      "theorem": "zero_cmp_signed_sat_sub_6op",
+      "description": "6-op, depth-3, zero-vpcmpgt, zero-vpsraq signed saturating sub (vpsubsq, missing from AVX2/AVX-512)!",
+      "n_inputs": 2,
+      "op_count": 6,
+      "critical_depth": 3,
+      "constants_used": 2,
+      "uses_vpcmpgt": false,
+      "formula": "d = a - b; ovf = (a ^ b) & (a ^ d); sat = msb_blend(INT_MAX, INT_MIN, a); res = msb_blend(d, sat, ovf)",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0140s)",
+        "W=16": "UNSAT (0.0153s)",
+        "W=32": "UNSAT (0.0173s)",
+        "W=64": "UNSAT (0.0203s)",
+        "W=128": "UNSAT (0.0381s)"
+      }
+    },
+    {
+      "theorem": "zero_overflow_uavg_floor",
+      "description": "4-op, depth-3, zero-overflow, zero-compare exact unsigned floor((a+b)/2)!",
+      "n_inputs": 2,
+      "op_count": 4,
+      "critical_depth": 3,
+      "constants_used": 0,
+      "uses_vpcmpgt": false,
+      "formula": "res = (a & b) + ((a ^ b) >>u 1)",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0125s)",
+        "W=16": "UNSAT (0.0180s)",
+        "W=32": "UNSAT (0.0219s)",
+        "W=64": "UNSAT (0.0380s)",
+        "W=128": "UNSAT (0.0626s)"
+      }
+    },
+    {
+      "theorem": "zero_overflow_uavg_ceil",
+      "description": "4-op, depth-3, zero-overflow, zero-compare exact unsigned ceil((a+b)/2) (vpavguq)!",
+      "n_inputs": 2,
+      "op_count": 4,
+      "critical_depth": 3,
+      "constants_used": 0,
+      "uses_vpcmpgt": false,
+      "formula": "res = (a | b) - ((a ^ b) >>u 1)",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0165s)",
+        "W=16": "UNSAT (0.0224s)",
+        "W=32": "UNSAT (0.0277s)",
+        "W=64": "UNSAT (0.0611s)",
+        "W=128": "UNSAT (0.1440s)"
+      }
+    },
+    {
+      "theorem": "zero_cmp_unsigned_clamp",
+      "description": "8-op, depth-6, zero-constant, zero-compare 3-input unsigned min(hi, max(lo, x))!",
+      "n_inputs": 3,
+      "op_count": 8,
+      "critical_depth": 6,
+      "constants_used": 0,
+      "uses_vpcmpgt": false,
+      "formula": "t = umax(x, lo); res = umin(t, hi)  [using 3-op m_ult oracle]",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0167s)",
+        "W=16": "UNSAT (0.0346s)",
+        "W=32": "UNSAT (0.0490s)",
+        "W=64": "UNSAT (0.1501s)",
+        "W=128": "UNSAT (0.2951s)"
+      }
+    },
+    {
+      "theorem": "zero_cmp_signed_clamp",
+      "description": "8-op, depth-6, zero-constant, zero-compare 3-input signed min_s(hi, max_s(lo, x))!",
+      "n_inputs": 3,
+      "op_count": 8,
+      "critical_depth": 6,
+      "constants_used": 0,
+      "uses_vpcmpgt": false,
+      "formula": "t = smax(x, lo); res = smin(t, hi)  [using 3-op m_slt oracle]",
+      "universal_proofs": {
+        "W=8": "UNSAT (0.0199s)",
+        "W=16": "UNSAT (0.0203s)",
+        "W=32": "UNSAT (0.0393s)",
+        "W=64": "UNSAT (0.0767s)",
+        "W=128": "UNSAT (0.5252s)"
+      }
+    }
+  ],
+  "zk_pqc_theorems": [
+    {
+      "theorem": "goldilocks64_mod_sub_zero_cmp",
+      "field": "Goldilocks (Plonky2/Plonky3)",
+      "modulus": "18446744069414584321",
+      "bit_width": 64,
+      "op_count": 5,
+      "critical_depth": 3,
+      "uses_vpcmpgt": false,
+      "formula": "d = a - b; d_p = d + P; m = msb_blend(d, b, a ^ b); res = msb_blend(d, d_p, m)",
+      "proof": "Z3_BitVec(64)_UNSAT_ALL_a_b_lt_p (0.0464s)"
+    },
+    {
+      "theorem": "goldilocks64_mod_add_zero_cmp",
+      "field": "Goldilocks (Plonky2/Plonky3)",
+      "modulus": "18446744069414584321",
+      "bit_width": 64,
+      "op_count": 7,
+      "critical_depth": 4,
+      "uses_vpcmpgt": false,
+      "formula": "s = a+b; r = s+EPS; c1 = msb_blend(b,a,s^a); c2 = (~r)&s; res = msb_blend(s,r,c1|c2)",
+      "proof": "Z3_BitVec(64)_UNSAT_ALL_a_b_lt_p (0.0204s)"
+    },
+    {
+      "theorem": "mersenne61_mod_sub_3op_zero_cmp",
+      "field": "Mersenne-61 (Circle-STARK)",
+      "modulus": "2305843009213693951",
+      "bit_width": 64,
+      "op_count": 3,
+      "critical_depth": 2,
+      "uses_vpcmpgt": false,
+      "formula": "d = a - b; dp = d + P; res = msb_blend(d, dp, d)",
+      "proof": "Z3_BitVec(64)_UNSAT_ALL_a_b_lt_p (0.0345s)"
+    },
+    {
+      "theorem": "mersenne61_mod_add_3op_zero_cmp",
+      "field": "Mersenne-61 (Circle-STARK)",
+      "modulus": "2305843009213693951",
+      "bit_width": 64,
+      "op_count": 3,
+      "critical_depth": 3,
+      "uses_vpcmpgt": false,
+      "formula": "s = a + b; r = s - P; res = msb_blend(r, s, r)",
+      "proof": "Z3_BitVec(64)_UNSAT_ALL_a_b_lt_p (0.0274s)"
+    },
+    {
+      "theorem": "babybear_mod_sub_3op_zero_cmp",
+      "field": "BabyBear (SP1/RISC0/Plonky3)",
+      "modulus": "2013265921",
+      "bit_width": 32,
+      "op_count": 3,
+      "critical_depth": 2,
+      "uses_vpcmpgt": false,
+      "formula": "d = a - b; dp = d + P; res = msb_blend(d, dp, d)",
+      "proof": "Z3_BitVec(32)_UNSAT_ALL_a_b_lt_p (0.0236s)"
+    },
+    {
+      "theorem": "babybear_mod_add_3op_zero_cmp",
+      "field": "BabyBear (SP1/RISC0/Plonky3)",
+      "modulus": "2013265921",
+      "bit_width": 32,
+      "op_count": 3,
+      "critical_depth": 3,
+      "uses_vpcmpgt": false,
+      "formula": "s = a + b; r = s - P; res = msb_blend(r, s, r)",
+      "proof": "Z3_BitVec(32)_UNSAT_ALL_a_b_lt_p (0.0153s)"
+    },
+    {
+      "theorem": "koalabear_mod_sub_3op_zero_cmp",
+      "field": "KoalaBear (Plonky3)",
+      "modulus": "2130706433",
+      "bit_width": 32,
+      "op_count": 3,
+      "critical_depth": 2,
+      "uses_vpcmpgt": false,
+      "formula": "d = a - b; dp = d + P; res = msb_blend(d, dp, d)",
+      "proof": "Z3_BitVec(32)_UNSAT_ALL_a_b_lt_p (0.0195s)"
+    },
+    {
+      "theorem": "koalabear_mod_add_3op_zero_cmp",
+      "field": "KoalaBear (Plonky3)",
+      "modulus": "2130706433",
+      "bit_width": 32,
+      "op_count": 3,
+      "critical_depth": 3,
+      "uses_vpcmpgt": false,
+      "formula": "s = a + b; r = s - P; res = msb_blend(r, s, r)",
+      "proof": "Z3_BitVec(32)_UNSAT_ALL_a_b_lt_p (0.0167s)"
+    },
+    {
+      "theorem": "mlkem_mod_sub_3op_zero_cmp",
+      "field": "ML-KEM / Kyber (FIPS-203)",
+      "modulus": "3329",
+      "bit_width": 16,
+      "op_count": 3,
+      "critical_depth": 2,
+      "uses_vpcmpgt": false,
+      "formula": "d = a - b; dp = d + P; res = msb_blend(d, dp, d)",
+      "proof": "Z3_BitVec(16)_UNSAT_ALL_a_b_lt_p (0.0131s)"
+    },
+    {
+      "theorem": "mlkem_mod_add_3op_zero_cmp",
+      "field": "ML-KEM / Kyber (FIPS-203)",
+      "modulus": "3329",
+      "bit_width": 16,
+      "op_count": 3,
+      "critical_depth": 3,
+      "uses_vpcmpgt": false,
+      "formula": "s = a + b; r = s - P; res = msb_blend(r, s, r)",
+      "proof": "Z3_BitVec(16)_UNSAT_ALL_a_b_lt_p (0.0076s)"
+    }
+  ]
+}

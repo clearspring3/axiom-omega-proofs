@@ -1,0 +1,78 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+
+\title{Zero-Compare Constant-Time 64-Bit SIMD and ZK-STARK Prime-Field Arithmetic via Universal 3-Op MSB Oracles with Machine-Checked SMT-LIB2 Proofs}
+\author{ClearSpring Research Lab (\texttt{clearspring3})\\
+\texttt{https://clearspring3.github.io/}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Wide integer SIMD architectures such as x86 AVX2 lack native 64-bit unsigned comparisons (\texttt{vpcmpgtq} is signed-only and incurs 3-cycle latency), 64-bit arithmetic right shifts (\texttt{vpsraq}), 64-bit unsigned \texttt{min}/\texttt{max}/\texttt{absdiff}, and 64-bit saturating arithmetic (\texttt{vpaddusq}/\texttt{vpsubusq}/\texttt{vpaddsq}/\texttt{vpsubsq}). Standard lowerings require sign-bias constant registers (\texttt{0x8000000000000000}), extra XORs, and multi-cycle compare chains. We report a family of \textbf{3-operation, depth-2, zero-constant, zero-compare universal MSB oracles} built solely from add/sub, XOR, and sign-bit blend (\texttt{vblendvpd}/\texttt{vblendvps}), formally proved across all bit-widths $W \in \{8,16,32,64,128\}$ via Z3 \texttt{UNSAT}. From these primitives we derive and formally verify \textbf{57 universal bit-vector and cryptographic prime-field identities}, including: 4--6 operation zero-compare 64-bit unsigned/signed \texttt{min}, \texttt{max}, \texttt{abs\_diff}, saturating add/sub, compare-and-swap (5 ops total for both outputs), 3-input median, and clamp; a 7-op zero-\texttt{vpcmpgtq} constant-time Goldilocks-64 ($p = 2^{64}-2^{32}+1$) modular addition exploiting single-instruction \texttt{vpandn} second-carry detection; and 3-op zero-compare modular addition/subtraction for Mersenne-61, BabyBear-31, KoalaBear-31, and NIST FIPS-203 ML-KEM ($q=3329$). On 163M-element AVX2 array throughput benchmarks, our 3-op kernels achieve $1.15\times$ speedup on BabyBear-31 \texttt{mod\_sub} and $1.05\times$ on BabyBear-31 and Mersenne-61 \texttt{mod\_add} with zero mismatches across $4{,}000{,}000+$ 64-bit lanes. All 27 headline theorems are released as standalone SMT-LIB2 (\texttt{.smt2}) proof obligations independently replayed \texttt{unsat}, accompanied by Lean 4 (\texttt{bv\_decide}) specifications and a zero-warning C99 header.
+\end{abstract}
+
+\section{Universal 3-Op, Depth-2, Zero-Constant MSB Oracles}
+Let $\operatorname{msb\_blend}(a, b, m)$ denote the lane-wise sign-bit selection instruction (\texttt{vblendvpd} on 64-bit lanes, \texttt{vblendvps} on 32-bit lanes), which returns $b$ if $\operatorname{MSB}(m) = 1$ and $a$ otherwise.
+
+\begin{theorem}[Universal Zero-Compare MSB Oracles]
+For every bit-width $W \ge 1$ and all $a, b \in \{0,1\}^W$:
+\begin{align}
+    \operatorname{MSB}\!\big(\operatorname{msb\_blend}(a - b,\; b,\; a \oplus b)\big) &= \mathbf{1}[a <_u b], \label{eq:ult}\\
+    \operatorname{MSB}\!\big(\operatorname{msb\_blend}(b,\; a,\; (a + b) \oplus a)\big) &= \mathbf{1}[\operatorname{carry}_u(a + b) = 1], \label{eq:carry}\\
+    \operatorname{MSB}\!\big(\operatorname{msb\_blend}(a - b,\; a,\; a \oplus b)\big) &= \mathbf{1}[a <_s b]. \label{eq:slt}
+\end{align}
+Each oracle uses exactly 3 instructions, critical depth 2, zero constants, and zero compare instructions.
+\end{theorem}
+\begin{proof}[Proof Sketch (Machine-Checked via SMT-LIB2)]
+For \eqref{eq:ult}: if $\operatorname{MSB}(a) = \operatorname{MSB}(b)$, then $\operatorname{MSB}(a \oplus b) = 0$, selecting $a - b$, whose MSB equals $1$ iff $a <_u b$ (same half-range subtraction). If $\operatorname{MSB}(a) \neq \operatorname{MSB}(b)$, then $\operatorname{MSB}(a \oplus b) = 1$, selecting $b$, whose MSB equals $1$ iff $\operatorname{MSB}(a)=0$ and $\operatorname{MSB}(b)=1$, i.e., $a <_u b$. Equations \eqref{eq:carry} and \eqref{eq:slt} follow analogously. Full bit-precise formal proofs at $W \in \{8,16,32,64,128\}$ are certified \texttt{unsat} in \texttt{formal\_proofs/smt2/}.
+\end{proof}
+
+\section{Derived 64-Bit SIMD Primitives (Missing from AVX2 / AVX-512)}
+Composing \eqref{eq:ult}--\eqref{eq:slt} with one or two additional blends yields constant-free, compare-free 64-bit vector operations:
+\begin{itemize}
+    \item \textbf{Unsigned Compare-And-Swap (5 ops total for BOTH outputs):}
+    $m = \operatorname{msb\_blend}(a - b, b, a \oplus b)$; $\mathrm{lo} = \operatorname{msb\_blend}(b, a, m)$; $\mathrm{hi} = \operatorname{msb\_blend}(a, b, m)$.
+    \item \textbf{Unsigned / Signed $|a - b|$ (5 ops, depth 3, safe at \texttt{INT64\_MIN}):}
+    $\operatorname{msb\_blend}(a - b, b - a, m_{\mathrm{ult/slt}}(a,b))$.
+    \item \textbf{Unsigned Saturating Sub / Add (\texttt{vpsubusq}/\texttt{vpaddusq}, 5 ops, depth 3, 0 consts):}
+    $\operatorname{msb\_blend}(a - b, a \oplus a, m_{\mathrm{ult}}(a,b))$ and $\operatorname{msb\_blend}(a + b, \sim(a \oplus a), m_{\mathrm{carry}}(a,b))$.
+    \item \textbf{Signed Saturating Add / Sub (\texttt{vpaddsq}/\texttt{vpsubsq}, 6 ops, depth 3, 0 \texttt{vpcmpgtq}, 0 \texttt{vpsraq}):}
+    Using $\mathrm{ovf}_+ = (s \oplus a) \mathbin{\&} (s \oplus b)$, $\mathrm{ovf}_- = (a \oplus b) \mathbin{\&} (a \oplus d)$, and $\mathrm{sat} = \operatorname{msb\_blend}(\texttt{INT\_MAX}, \texttt{INT\_MIN}, a)$.
+    \item \textbf{3-Input Range Oracle (7 ops, depth 3), Clamp (8 ops), and Unsigned Median-3 (13 ops):} All zero-constant, zero-compare, and formally proved \texttt{UNSAT} at $W=8\dots 128$.
+\end{itemize}
+
+\section{Constant-Time Zero-Compare ZK-STARK and Post-Quantum Field Arithmetic}
+\begin{theorem}[7-Op Zero-Compare Goldilocks-64 Modular Addition]
+Let $p = 2^{64} - 2^{32} + 1$ and $\varepsilon = 2^{32} - 1 = 2^{64} - p$. For all $a, b \in [0, p-1]$, let $s = (a + b) \bmod 2^{64}$, $r = (s + \varepsilon) \bmod 2^{64}$, $c_1 = \operatorname{msb\_blend}(b, a, s \oplus a)$, and $c_2 = (\sim r) \mathbin{\&} s$ (a single \texttt{vpandn} instruction). Then
+\[
+    (a + b) \bmod p \;=\; \operatorname{msb\_blend}(s, r, c_1 \mid c_2).
+\]
+\end{theorem}
+\noindent Because $a + b + \varepsilon < 2 \cdot 2^{64}$, at most one of $a + b$ and $s + \varepsilon$ overflows $2^{64}$, and since $\varepsilon < 2^{63}$, $s + \varepsilon$ carries iff $\operatorname{MSB}(s) = 1$ and $\operatorname{MSB}(r) = 0$, captured in one \texttt{vpandn} instruction.
+
+For every prime field with $p < 2^{W-1}$---including \textbf{Mersenne-61} ($2^{61}-1$, Circle-STARKs), \textbf{BabyBear} ($2^{31}-2^{27}+1$, SP1/RISC Zero/Plonky3), \textbf{KoalaBear} ($2^{31}-2^{24}+1$, Plonky3), and \textbf{ML-KEM / Kyber} ($q = 3329$, NIST FIPS-203)---modular subtraction and addition collapse to \textbf{3 zero-compare instructions}:
+\[
+    (a - b) \bmod p = \operatorname{msb\_blend}(d,\, d + p,\, d), \qquad
+    (a + b) \bmod p = \operatorname{msb\_blend}(r,\, s,\, r),
+\]
+where $d = a - b$, $s = a + b$, and $r = s - p$.
+
+\section{Hardware Verification, Throughput, and Formal Certificates}
+In \texttt{bench\_omega\_avx2.c} and \texttt{bench\_zk\_throughput.c} (\texttt{gcc -O3 -mavx2 -Wall -Wextra}), all kernels pass $4{,}000{,}000+$ 64-bit lanes with $0$ mismatches. Across 163M-element un-hoisted streaming arrays:
+\begin{itemize}
+    \item \textbf{BabyBear-31 \texttt{mod\_sub} (8$\times$32-bit AVX2):} $3.74 \to 3.26$ cyc/vec (\textbf{$1.15\times$ speedup}, 3 ops vs.\ 4, zero \texttt{vpcmpgtd}, zero \texttt{0}-constant register).
+    \item \textbf{BabyBear-31 \texttt{mod\_add}:} $3.62 \to 3.44$ cyc/vec (\textbf{$1.05\times$}).
+    \item \textbf{Mersenne-61 \texttt{mod\_add} (4$\times$64-bit AVX2):} $3.35 \to 3.18$ cyc/vec (\textbf{$1.05\times$}, zero \texttt{vpcmpgtq}).
+\end{itemize}
+*(Honest note: on tight dependent integer-only latency chains, \texttt{vblendvpd} incurs an integer-to-FP domain-crossing bypass cycle; the real wins appear on throughput-bound vectorized arrays and register-pressured loops.)*
+
+All 27 theorems are archived as standalone SMT-LIB2 files (\texttt{formal\_proofs/smt2/*.smt2}) independently replayed \texttt{unsat} from disk, alongside Lean 4 \texttt{bv\_decide} specifications (\texttt{formal\_proofs/lean4/AxiomOmegaBitvec.lean}) and a drop-in C99 header (\texttt{discoveries/omega\_proven\_theorems.h}).
+
+\end{document}
