@@ -1,0 +1,28 @@
+{
+  "title": "AXIOM-OMEGA v1.0: Exact Dyadic Bilinear Algebras (Sedenion R=108, Pathion R=432, CGA/Clifford/Jordan/Split-Octonion), 4.07x Verified AVX2 Kernels, 57 Zero-Compare SIMD/ZK Proofs (33 SMT-LIB2 + Lean 4), and Z3-Certified Weight-6 qLDPC Codes",
+  "upload_type": "dataset",
+  "description": "Public formal proof certificates, exact rational tensor decompositions (101,079 exact Fraction coordinates verified), purified flip-cpd#6 structured FMM records (96,356 exact Fraction equations verified), 33 standalone SMT-LIB2 (.smt2) UNSAT formal proofs, 27 Lean 4 bv_decide specifications, verified C99/AVX2 FMA silicon benchmark kernels (up to 4.07x real Block-32 speedup with 0.0 error), exact TODD quantum T-count benchmarks, Z3-certified weight-6 Bivariate Bicycle qLDPC codes, and LaTeX preprints from ClearSpring Research Lab.",
+  "creators": [
+    {
+      "name": "ClearSpring Research Lab (clearspring3)",
+      "affiliation": "ClearSpring Research Lab"
+    }
+  ],
+  "keywords": [
+    "bilinear complexity",
+    "fast matrix multiplication",
+    "sedenion",
+    "clifford algebra",
+    "geometric algebra",
+    "AVX2",
+    "SIMD",
+    "ZK-STARK",
+    "Goldilocks field",
+    "SMT-LIB2",
+    "Z3",
+    "Lean 4",
+    "qLDPC",
+    "quantum T-count"
+  ],
+  "license": "MIT"
+}
