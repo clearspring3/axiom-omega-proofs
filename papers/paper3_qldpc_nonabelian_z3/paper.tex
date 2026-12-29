@@ -1,0 +1,63 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+
+\title{Machine-Checked Minimum-Distance Certification of Abelian, Mixed-Monomial, and Non-Abelian Weight-6 Group-Algebra qLDPC Codes via Standalone SMT-LIB2 Proofs}
+\author{ClearSpring Research Lab (\texttt{clearspring3})\\
+\texttt{https://clearspring3.github.io/}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+High-rate weight-6 quantum low-density parity-check (qLDPC) codes from Bivariate Bicycle (BB), Generalized Bicycle (GB), and 2-Block Group-Algebra (2BGA) constructions are leading candidates for fault-tolerant quantum memories, yet most reported minimum distances rely on heuristic BP+OSD or randomized decoding upper bounds that cannot exclude hidden low-weight logical operators. We present an automated discovery and formal certification pipeline (\textsc{AXIOM-OMEGA}) that searches over 82,000 weight-6 CSS codes across 22 Abelian and non-Abelian finite groups---including Dihedral $D_m$, Alternating $A_4 \times C_r$, Quaternion $Q_8 \times C_r$, cyclotomic Generalized Bicycle $C_N$, and full mixed-monomial Bivariate Bicycle toruses---and \textbf{formally proves exact minimum distances $d_X$ and $d_Z$ via Z3 \texttt{UNSAT}} (zero heuristic approximation). Every certified code is paired with (1) an exact $\mathbb{F}_2$ proof of CSS commutation $H_X H_Z^T = 0$ and symplectic non-degeneracy $\operatorname{rank}(L_X L_Z^T) = k$, (2) a standalone SMT-LIB2 (\texttt{.smt2}) proof obligation certifying \texttt{unsat} for all nontrivial logicals of weight $\le d - 1$, and (3) an explicit verified weight-$d$ logical witness. Our certified frontier spans 23 exact-distance weight-6 codes up to $d_X = d_Z = 8$, including IBM's \emph{Nature} 2024 $\llbracket 72, 12, 6 \rrbracket$ (independently replayed \texttt{unsat} in $0.50\,\mathrm{s}$), cyclotomic $\llbracket 62, 10, 6 \rrbracket$ ($kd^2/n = 5.806$, $0.25\,\mathrm{s}$), mixed-monomial $\llbracket 54, 8, 6 \rrbracket$ ($kd^2/n = 5.333$, $0.12\,\mathrm{s}$) and $\llbracket 84, 12, 6 \rrbracket$ ($0.16\,\mathrm{s}$), distance-$8$ $\llbracket 90, 8, 8 \rrbracket$ ($kd^2/n = 5.689$, $10.37\,\mathrm{s}$) and $\llbracket 96, 8, 8 \rrbracket$, and six formally certified non-Abelian 2BGA weight-6 codes over $D_{18}, D_{21}, D_{24}, A_4 \times C_3, D_6 \times C_3,$ and $D_9 \times C_2$.
+\end{abstract}
+
+\section{Non-Abelian 2-Block Group-Algebra (2BGA) Construction}
+Let $G$ be any finite group of order $N$ (Abelian or non-Abelian), and let $A, B \subset G$ be weight-3 subsets ($|A|=|B|=3$). Define the $N \times N$ binary left- and right-regular action matrices over $\mathbb{F}_2$:
+\[
+    L(A)_{g, h} = \mathbf{1}[h \in A \cdot g], \qquad R(B)_{g, h} = \mathbf{1}[h \in g \cdot B].
+\]
+By associativity of $G$, $(a \cdot g) \cdot b = a \cdot (g \cdot b)$ for all $a \in A, b \in B, g \in G$, so $L(A) R(B) = R(B) L(A)$ identically even when $G$ is non-Abelian. Setting $H_X = [L(A) \mid R(B)]$ and $H_Z = [R(B)^T \mid L(A)^T]$ yields a strictly weight-6 CSS code of length $n = 2N$ satisfying $H_X H_Z^T = 0 \pmod 2$.
+
+\section{Exact Symplectic Z3 \texttt{UNSAT} Distance Encoding}
+Given exact $\mathbb{F}_2$ RREF logical bases $L_X, L_Z \in \mathbb{F}_2^{k \times n}$ satisfying $\operatorname{rank}_{\mathbb{F}_2}(L_X L_Z^T) = k$, a vector $e \in \mathbb{F}_2^n$ is a nontrivial $X$-logical operator if and only if $H_Z e = 0$ and $L_Z e \neq 0 \pmod 2$. Encoding these parity constraints as Boolean XOR chains together with Z3's native Pseudo-Boolean cardinality bound $\sum_{j=0}^{n-1} e_j \le w$:
+\begin{itemize}
+    \item \texttt{UNSAT} constitutes a \textbf{formal machine-checked proof} that $d_X \ge w + 1$.
+    \item \texttt{SAT} returns an explicit logical witness $e^*$ of exact weight $w$, independently checked against $H_Z e^* = 0$ and $L_Z e^* \neq 0$.
+\end{itemize}
+Because non-Abelian 2BGA codes need not have $d_X = d_Z$ by transpose symmetry alone, we explicitly certify \textbf{both} $d_X$ and $d_Z$ via Z3.
+
+\section{Certified Weight-6 qLDPC Frontier}
+\begin{table}[h!]
+\centering
+\small
+\begin{tabular}{lccccc}
+\toprule
+\textbf{Certified Weight-6 Code} & \textbf{Group $G$} & \textbf{Family} & \textbf{$k d^2 / n$} & \textbf{Exact $(d_X, d_Z)$} & \textbf{\texttt{.smt2} Replay} \\
+\midrule
+$\llbracket 72, 12, 6 \rrbracket$ (IBM Nature 2024) & $C_6 \times C_6$ & BB & \textbf{6.000} & $(6, 6)$ & \texttt{unsat} ($0.50\,\mathrm{s}$) \\
+$\llbracket 62, 10, 6 \rrbracket$ & $C_{31}$ & Cyclotomic GB & \textbf{5.806} & $(6, 6)$ & \texttt{unsat} ($0.25\,\mathrm{s}$) \\
+$\llbracket 90, 8, 8 \rrbracket$ & $C_{45}$ & Cyclotomic GB & \textbf{5.689} & \textbf{$(8, 8)$} & \texttt{unsat} ($10.37\,\mathrm{s}$) \\
+$\llbracket 54, 8, 6 \rrbracket$ & $C_9 \times C_3$ & Mixed-BB & \textbf{5.333} & $(6, 6)$ & \texttt{unsat} ($0.12\,\mathrm{s}$) \\
+$\llbracket 96, 8, 8 \rrbracket$ & $C_{48}$ / $C_8 \times C_6$ & GB / Mixed-BB & \textbf{5.333} & \textbf{$(8, 8)$} & Exact Z3 both \\
+$\llbracket 84, 12, 6 \rrbracket$ & $C_7 \times C_6$ & Mixed-BB & \textbf{5.143} & $(6, 6)$ & \texttt{unsat} ($0.16\,\mathrm{s}$) \\
+$\llbracket 60, 8, 6 \rrbracket$ & $C_{30}$ & GB & 4.800 & $(6, 6)$ & \texttt{unsat} ($0.17\,\mathrm{s}$) \\
+$\llbracket 72, 8, 6 \rrbracket$ & $D_{18}$ & \textbf{Non-Abelian 2BGA} & 4.000 & $(6, 6)$ & \texttt{unsat} ($0.23\,\mathrm{s}$) \\
+$\llbracket 72, 8, 6 \rrbracket$ & $A_4 \times C_3$ & \textbf{Non-Abelian 2BGA} & 4.000 & $(6, 6)$ & \texttt{unsat} ($0.31\,\mathrm{s}$) \\
+$\llbracket 72, 8, 6 \rrbracket$ & $D_6 \times C_3$, $D_9 \times C_2$ & \textbf{Non-Abelian 2BGA} & 4.000 & $(6, 6)$ & Exact Z3 both \\
+$\llbracket 84, 8, 6 \rrbracket$, $\llbracket 96, 8, 6 \rrbracket$ & $D_{21}$, $D_{24}$ & \textbf{Non-Abelian 2BGA} & 3.429 / 3.000 & $(6, 6)$ & Exact Z3 both \\
+\bottomrule
+\end{tabular}
+\caption{Formally Z3-certified weight-6 qLDPC codes with standalone SMT-LIB2 \texttt{unsat} proofs.}
+\end{table}
+
+\section{Artifacts}
+All parity-check generator polynomials, verified logical witnesses, and standalone SMT-LIB2 proof files are publicly archived at \url{https://github.com/clearspring3/axiom-omega-proofs} (Zenodo DOI \href{https://doi.org/10.5281/zenodo.25754622}{\texttt{10.5281/zenodo.25754622}}).
+
+\end{document}

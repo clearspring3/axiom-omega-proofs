@@ -355,6 +355,60 @@
       "sha256": "8d750748c4ec1090",
       "status": "EXACT_Q_VERIFIED",
       "label": "split_octonion_r22"
+    },
+    {
+      "file": "discoveries/physics_exceptional/cl32_rank98_exact_Q.json",
+      "rank": 98,
+      "dims": [
+        32,
+        32,
+        32
+      ],
+      "coords_verified": 32768,
+      "denominators": [
+        1,
+        8
+      ],
+      "sha256": "fc6bc03c497ea748",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "cl32_split_r98"
+    },
+    {
+      "file": "discoveries/physics_exceptional/albert_j3_octonion_rank261_exact_Q.json",
+      "rank": 261,
+      "dims": [
+        27,
+        27,
+        27
+      ],
+      "coords_verified": 19683,
+      "denominators": [
+        1,
+        2,
+        4
+      ],
+      "sha256": "ca5b68c19bfbbc60",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "albert_j3_o_r261"
+    },
+    {
+      "label": "cl42_twistor_r343",
+      "file": "discoveries/physics_exceptional/cl42_twistor_rank343_exact_Q.json",
+      "rank": 343,
+      "dims": [
+        64,
+        64,
+        64
+      ],
+      "coords_verified": 262144,
+      "denominators": [
+        1,
+        2,
+        4,
+        8
+      ],
+      "sha256": "287888433ab9d7d0",
+      "status": "EXACT_Q_VERIFIED"
     }
   ],
   "smt2_replays": [
@@ -406,6 +460,31 @@
     {
       "file": "formal_proofs/smt2/mlkem_kyber_mod_sub_3op.smt2",
       "sha256": "399444b40fd26e89",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2bga_a4xc3_72_8_6_dist_ge_6.smt2",
+      "sha256": "dae0acd51744b6e2",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2bga_c30_gb_60_8_6_dist_ge_6.smt2",
+      "sha256": "0b03f7f14d00df61",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2bga_c31_gb_62_10_6_dist_ge_6.smt2",
+      "sha256": "7cd6fa26c18cc3c6",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2bga_c45_gb_90_8_8_dist_ge_8.smt2",
+      "sha256": "498cfc6113796f21",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2bga_d18_72_8_6_dist_ge_6.smt2",
+      "sha256": "58575b4ae17c1737",
       "status": "UNSAT_REPLAYED"
     },
     {
@@ -671,12 +750,12 @@
     }
   ],
   "avx2_silicon": {
-    "kernels_verified": 13,
-    "max_block32_speedup_x": 4.072,
-    "sha256": "2df351cd4c28f793",
+    "kernels_verified": 15,
+    "max_block32_speedup_x": 4.959,
+    "sha256": "afd8b3824e5fc7cf",
     "status": "SILICON_VERIFIED"
   },
   "all_passed": true,
-  "total_exact_tensor_coords_verified": 101079,
-  "elapsed_sec": 4.276
+  "total_exact_tensor_coords_verified": 415674,
+  "elapsed_sec": 17.596
 }
