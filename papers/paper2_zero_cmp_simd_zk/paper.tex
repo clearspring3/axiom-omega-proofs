@@ -73,6 +73,6 @@ In \texttt{bench\_omega\_avx2.c} and \texttt{bench\_zk\_throughput.c} (\texttt{g
 \end{itemize}
 *(Honest note: on tight dependent integer-only latency chains, \texttt{vblendvpd} incurs an integer-to-FP domain-crossing bypass cycle; the real wins appear on throughput-bound vectorized arrays and register-pressured loops.)*
 
-All 27 theorems are archived as standalone SMT-LIB2 files (\texttt{formal\_proofs/smt2/*.smt2}) independently replayed \texttt{unsat} from disk, alongside Lean 4 \texttt{bv\_decide} specifications (\texttt{formal\_proofs/lean4/AxiomOmegaBitvec.lean}) and a drop-in C99 header (\texttt{discoveries/omega\_proven\_theorems.h}).
+All 27 theorems are archived as standalone SMT-LIB2 files (\texttt{smt2/*.smt2}) independently replayed \texttt{unsat} from disk, alongside Lean 4 \texttt{bv\_decide} specifications (\texttt{lean4/AxiomOmegaBitvec.lean}) and a drop-in C99 header (\texttt{simd\_zk/omega\_proven\_theorems.h}), publicly available at \url{https://github.com/clearspring3/axiom-omega-proofs} and permanently indexed via Zenodo DOI \href{https://doi.org/10.5281/zenodo.25754622}{\texttt{10.5281/zenodo.25754622}}.
 
 \end{document}

@@ -1,6 +1,8 @@
 # AXIOM-OMEGA — Public Formal Proof Certificates & Verified Discovery Artifacts
 
-**ClearSpring Research Lab (`clearspring3`)** · [clearspring3.github.io](https://clearspring3.github.io/)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25754622.svg)](https://doi.org/10.5281/zenodo.25754622)
+
+**ClearSpring Research Lab (`clearspring3`)** · [clearspring3.github.io](https://clearspring3.github.io/) · **Zenodo Record:** [10.5281/zenodo.25754622](https://zenodo.org/records/25754622)
 
 This repository contains the **publicly verifiable mathematical proofs, exact rational tensor decompositions, standalone SMT-LIB2 (`.smt2`) certificates, Lean 4 (`bv_decide`) specifications, C99/AVX2 headers, and LaTeX preprints** produced by ClearSpring's autonomous discovery engine **AXIOM-OMEGA**. *(Discovery engine source remains private; every artifact below is independently verifiable from scratch.)*
 

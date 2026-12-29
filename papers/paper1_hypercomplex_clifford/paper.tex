@@ -114,6 +114,6 @@ Jordan $H_3(\mathbb{R})$ ($R=13$) & $24 \to 13$ & $-30.2\%$ & 144,377 & \textbf{
 On flat scalar 64-bit IEEE-754 double multiplication, modern x86 FMA executes multiply-add at the same throughput as add while providing only 16 YMM registers; consequently, flat unrolled high-rank schemes spill YMM registers ($0.37\times$--$0.70\times$). Conversely, whenever base elements are matrices, neural feature tiles, multiprecision integers, or cryptographic ring polynomials, multiplication dominates addition and our cache-padded CSE AVX2 kernels directly convert algebraic rank reductions into $1.39\times$--$4.07\times$ measured hardware speedups.
 
 \section{Reproducibility and Artifacts}
-Every exact decomposition JSON, independent Python \texttt{fractions.Fraction} verifier (\texttt{formal\_proofs/verify\_all\_discoveries.py}), and generated AVX2 benchmark harness is archived with SHA-256 checksums in \texttt{formal\_proofs/PROOF\_CERTIFICATE.json}.
+Every exact decomposition JSON, independent Python \texttt{fractions.Fraction} verifier (\texttt{formal\_proofs/verify\_all\_discoveries.py}), and generated AVX2 benchmark harness is publicly archived with SHA-256 checksums at \url{https://github.com/clearspring3/axiom-omega-proofs} and permanently indexed via Zenodo DOI \href{https://doi.org/10.5281/zenodo.25754622}{\texttt{10.5281/zenodo.25754622}}.
 
 \end{document}
