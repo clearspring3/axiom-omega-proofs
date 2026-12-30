@@ -296,6 +296,47 @@ def target_cs(m: int) -> List[Tuple[np.ndarray, np.ndarray]]:
     return [(re, im)]
 
 
+def target_ccz(m: int) -> List[Tuple[np.ndarray, np.ndarray]]:
+    """Exact 3m-qubit CCZ^m target: (-1)^{sum_{j=0}^{m-1} x_{3j} x_{3j+1} x_{3j+2}}."""
+    n = 3 * m
+    x = np.arange(1 << n, dtype=np.int64)
+    e = np.zeros(1 << n, dtype=np.int64)
+    for j in range(m):
+        e += ((x >> (3 * j)) & 1) & ((x >> (3 * j + 1)) & 1) & ((x >> (3 * j + 2)) & 1)
+    re = np.where((e & 1) == 0, 1, -1)
+    im = np.zeros(1 << n, dtype=np.int64)
+    return [(re, im)]
+
+
+def target_c3z(m: int) -> List[Tuple[np.ndarray, np.ndarray]]:
+    """Exact 4m-qubit C3Z^m target: (-1)^{sum_{j=0}^{m-1} x_{4j} x_{4j+1} x_{4j+2} x_{4j+3}}."""
+    n = 4 * m
+    x = np.arange(1 << n, dtype=np.int64)
+    e = np.zeros(1 << n, dtype=np.int64)
+    for j in range(m):
+        e += (((x >> (4 * j)) & 1) & ((x >> (4 * j + 1)) & 1)
+              & ((x >> (4 * j + 2)) & 1) & ((x >> (4 * j + 3)) & 1))
+    re = np.where((e & 1) == 0, 1, -1)
+    im = np.zeros(1 << n, dtype=np.int64)
+    return [(re, im)]
+
+
+def target_face(m: int) -> List[Tuple[np.ndarray, np.ndarray]]:
+    """Exact m-qubit face^m 2-component Q(i) target over basis {1, sqrt(3)} (matches stabrank.py)."""
+    x = np.arange(1 << m, dtype=np.int64)
+    w = POP[x]
+    a, b, g = [1], [0], [(1, 0)]
+    for _ in range(m):
+        a.append(a[-1] + 3 * b[-1])
+        b.append(a[-2] + b[-1])
+        g.append((g[-1][0] - g[-1][1], g[-1][0] + g[-1][1]))
+    A = np.array(a, dtype=np.int64)[m - w]
+    B = np.array(b, dtype=np.int64)[m - w]
+    gr = np.array([v[0] for v in g], dtype=np.int64)[w]
+    gi = np.array([v[1] for v in g], dtype=np.int64)[w]
+    return [(A * gr, A * gi), (B * gr, B * gi)]
+
+
 if __name__ == "__main__":
     t0 = time.time()
     for n in (1, 2, 3):
