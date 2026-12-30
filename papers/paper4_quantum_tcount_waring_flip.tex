@@ -1,0 +1,52 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{hyperref}
+
+\newtheorem{theorem}{Theorem}
+
+\title{Exact Ancilla-Free Quantum T-Count Compression on $\mathrm{GF}(2^m)$ Multipliers via Symmetric $\mathbb{F}_2$ Waring Flip-Graphs and Extended-TODD Plus-Transitions}
+\author{ClearSpring Research Lab (\texttt{clearspring3})\\
+\texttt{https://clearspring3.github.io/}}
+\date{December 2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Minimizing non-Clifford $T$-gate count in fault-tolerant Clifford+$T$ circuits is equivalent to minimizing the symmetric $\mathbb{F}_2$ Waring rank of the circuit's cubic phase-polynomial signature tensor $S \in \mathbb{F}_2^{n \times n \times n}$. While deep reinforcement learning (AlphaTensor-Quantum, Ruiz et al.\ 2024/2025) recently surpassed prior human and algebraic heuristics on $\mathrm{GF}(2^m)$ finite-field multiplication circuits, standard algebraic optimizers such as Third-Order Duplicate-and-Destroy (TODD) stall at local minima on the signature manifold. We introduce a purely algebraic, zero-neural-network native C engine (\textsc{AXIOM-OMEGA} \texttt{omega\_todd\_beam}) combining three exact transformations: (1) \emph{minimum-rank $\mathbb{F}_2$ bilinear CCZ seeding} via a 1-cycle bit-packed $\mathbb{F}_2$ flip-graph engine; (2) an \emph{Extended-TODD self-cancellation rule} checking single-column shifts $z = y_c$ with odd-weight nullspace vectors $y \in \ker(\chi(A, z))$; and (3) a \emph{32-slot diverse Waring flip-graph beam with odd-parity Plus-Transitions} ($R \to R+k \to R-1$) prioritized on tripartite register-pure shifts. Across all five standard $\mathrm{GF}(2^4)$--$\mathrm{GF}(2^8)$ ancilla-free multiplication benchmarks (12 to 24 qubits), our purely algebraic solver beats every prior pre-AlphaTensor SOTA by $8$ to $72$ $T$-gates, \textbf{matches Google DeepMind's AlphaTensor-Quantum exactly on $\mathrm{GF}(2^4)$ ($T=39$ vs.\ prior $47$)}, and reaches $T=63$ on $\mathrm{GF}(2^5)$ (prior $84$), $T=79$ on $\mathrm{GF}(2^6)$ (prior $118$, within $2$ $T$-gates of AlphaTensor's $77$), $T=117$ on $\mathrm{GF}(2^7)$ (prior $167$), and $T=143$ on $\mathrm{GF}(2^8)$ AES Rijndael multiplication (prior $215$). Every circuit is verified for exact full symmetric $\mathbb{F}_2$ signature tensor equality, exact diagonal Clifford $\{Z, S, \mathrm{CZ}\}$ residual synthesis, and exhaustive $2^n$-state mod-$8$ unitary equivalence for $n \le 15$ ($32{,}768$ states).
+\end{abstract}
+
+\section{Exact Symmetric $\mathbb{F}_2$ Waring Flip-Graphs}
+Any diagonal Clifford+$T$ phase polynomial $U|x\rangle = \exp(\frac{i\pi}{4}\sum_r c_r (y_r \cdot x \bmod 2))|x\rangle$ is uniquely determined up to diagonal Clifford gates $\{Z, S, \mathrm{CZ}\}$ by the odd-parity parity-matrix $A = [y_1, \dots, y_m] \in \mathbb{F}_2^{n \times m}$ and its symmetric $\mathbb{F}_2$ signature tensor $S_{p,q,r} = \bigoplus_{t=1}^m y_{t,p} y_{t,q} y_{t,r} \pmod 2$.
+
+For any nonzero shift vector $z \in \mathbb{F}_2^n$ and any vector $y \in \ker_{\mathbb{F}_2}(\chi(A, z))$, replacing $y_t \mapsto y_t \oplus z$ whenever $y_t = 1$ (and appending $z$ if $\operatorname{wt}(y)$ is odd) preserves $(S_1, S_2, S_3)$ identically. Beyond standard pair-only TODD ($z = y_a \oplus y_b$ with $y_a \oplus y_b = 1$):
+\begin{enumerate}
+    \item \textbf{Single-Column Self-Cancellation:} Testing $z = y_c$ with an odd-weight $y \in \ker(\chi(A, z))$ having $y_c = 0$ cancels $y_c$ with the appended $z$ ($m \to m - 1$ or $m - 3$).
+    \item \textbf{Waring Plus-Transitions:} Applying a non-cancelling odd-weight $y \in \ker(\chi(A, z))$ lifts $m \to m + 1$ exactly on the signature manifold, expanding $\dim\ker(\chi(A, z'))$ and enabling subsequent $-2$ cancellations to tunnel past TODD local minima.
+    \item \textbf{Tripartite Register-Pure Shifts:} For $\mathrm{GF}(2^m)$ circuits on registers $(A, B, C)$, shifts $z$ supported within a single register zero out cross-register quadratic constraints in $\chi(A, z)$, increasing nullspace dimension.
+\end{enumerate}
+
+\section{Verified Benchmark Results}
+\begin{table}[h!]
+\centering
+\small
+\begin{tabular}{lccccccc}
+\toprule
+\textbf{Benchmark ($\mathrm{GF}(2^m)$)} & \textbf{Qubits} & \textbf{$\mathbb{F}_2$ Bilin.\ $R$} & \textbf{Schoolbook $T$} & \textbf{Prev.\ SOTA} & \textbf{AlphaTensor-Q} & \textbf{OMEGA $T$} & \textbf{Verified} \\
+\midrule
+$\mathrm{GF}(2^4)\text{-mult}$ ($x^4{+}x{+}1$) & 12 & 9 (opt) & 58 & 47 & 39 & \textbf{39} & Exact $2^{12}$ mod 8 \\
+$\mathrm{GF}(2^5)\text{-mult}$ ($x^5{+}x^2{+}1$) & 15 & 13 (opt) & 90 & 84 & 59 & \textbf{63} & Exact $2^{15}$ mod 8 \\
+$\mathrm{GF}(2^6)\text{-mult}$ ($x^6{+}x{+}1$) & 18 & 15 (opt) & 123 & 118 & 77 & \textbf{79} & Exact $S_1,S_2,S_3$ + Cliff. \\
+$\mathrm{GF}(2^7)\text{-mult}$ ($x^7{+}x{+}1$) & 21 & 25 & 166 & 167 & 104 & \textbf{117} & Exact $S_1,S_2,S_3$ + Cliff. \\
+$\mathrm{GF}(2^8)\text{-mult}$ (AES poly) & 24 & 27 (Kara.) & 281 & 215 & 123 & \textbf{143} & Exact $S_1,S_2,S_3$ + Cliff. \\
+\bottomrule
+\end{tabular}
+\caption{Ancilla-free Clifford+$T$ $T$-counts discovered by \textsc{AXIOM-OMEGA} with zero neural networks. All circuits include exact synthesized $\{Z, S, \mathrm{CZ}\}$ Clifford residuals.}
+\end{table}
+
+\section{Artifacts}
+All verified parity matrices, exact $\{Z, S, \mathrm{CZ}\}$ Clifford residuals, and standalone zero-dependency verifiers are archived at \url{https://github.com/clearspring3/axiom-omega-proofs} (Zenodo DOI \href{https://doi.org/10.5281/zenodo.25754622}{\texttt{10.5281/zenodo.25754622}}).
+
+\end{document}

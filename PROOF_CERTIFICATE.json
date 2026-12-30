@@ -216,8 +216,8 @@
       "label": "dual_quat_r24"
     },
     {
-      "file": "discoveries/exotic_algebras/g2_lie_rank154_pure_Z.json",
-      "rank": 154,
+      "file": "discoveries/exotic_algebras/g2_lie_rank151_pure_Z.json",
+      "rank": 151,
       "dims": [
         14,
         14,
@@ -227,9 +227,9 @@
       "denominators": [
         1
       ],
-      "sha256": "f7f84499acbd6781",
+      "sha256": "c1780399be736e0a",
       "status": "EXACT_Q_VERIFIED",
-      "label": "g2_lie_r154"
+      "label": "g2_lie_r151"
     },
     {
       "file": "discoveries/exotic_algebras/jordan_h3_complex_rank24_exact_Q.json",
@@ -301,8 +301,8 @@
       "label": "octonion_r31"
     },
     {
-      "file": "discoveries/exotic_algebras/sl4_lie_rank74_exact_Q.json",
-      "rank": 74,
+      "file": "discoveries/exotic_algebras/sl4_lie_rank73_exact_Q.json",
+      "rank": 73,
       "dims": [
         15,
         15,
@@ -313,13 +313,45 @@
         1,
         2,
         4,
+        5,
+        7,
         8,
-        44,
-        88
+        10,
+        14,
+        16,
+        19,
+        20,
+        32,
+        35,
+        38,
+        40,
+        56,
+        64,
+        70,
+        112,
+        128,
+        448
       ],
-      "sha256": "8c2b35ceca951b31",
+      "sha256": "2ce337ad1004c7df",
       "status": "EXACT_Q_VERIFIED",
-      "label": "sl4_lie_r74"
+      "label": "sl4_lie_r73"
+    },
+    {
+      "file": "discoveries/exotic_algebras/so5_lie_rank30_exact_Q.json",
+      "rank": 30,
+      "dims": [
+        10,
+        10,
+        10
+      ],
+      "coords_verified": 1000,
+      "denominators": [
+        1,
+        2
+      ],
+      "sha256": "adb64031203015d1",
+      "status": "EXACT_Q_VERIFIED",
+      "label": "so5_lie_r30"
     },
     {
       "file": "discoveries/exotic_algebras/so6_lie_rank96_exact_Q.json",
@@ -460,6 +492,136 @@
     {
       "file": "formal_proofs/smt2/mlkem_kyber_mod_sub_3op.smt2",
       "sha256": "399444b40fd26e89",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_C15xC3_w3_3_90_8_10_dx_ge_10.smt2",
+      "sha256": "d41928eaaa224ee6",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_C15xC3_w3_3_90_8_10_dz_ge_10.smt2",
+      "sha256": "2a243aa23cc723ce",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_C15xC3_w3_3_90_8_9_dx_ge_9.smt2",
+      "sha256": "02056a10af394046",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_C15xC3_w3_3_90_8_9_dz_ge_9.smt2",
+      "sha256": "e0210adc388cecb5",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_C3xC3xC4_w3_3_72_8_8_dx_ge_8.smt2",
+      "sha256": "ff1426bd4ccf6edd",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_C3xC3xC4_w3_3_72_8_8_dz_ge_8.smt2",
+      "sha256": "8feb58791e44b03e",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_C5xC3xC3_w3_3_90_8_10_dx_ge_10.smt2",
+      "sha256": "84a0955ea2949b24",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_C5xC3xC3_w3_3_90_8_10_dz_ge_10.smt2",
+      "sha256": "7a774ede7933b860",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_C5xC3xC3_w3_3_90_8_9_dx_ge_9.smt2",
+      "sha256": "e124eae76beb4472",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_C5xC3xC3_w3_3_90_8_9_dz_ge_9.smt2",
+      "sha256": "b70fdfdb1e6e949c",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_C9xC7_w3_3_126_12_10_dx_ge_10.smt2",
+      "sha256": "f0194ba34dd8ccbc",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_C9xC7_w3_3_126_12_10_dz_ge_10.smt2",
+      "sha256": "7d593b2873d84aae",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_C9xC7_w3_3_126_12_9_dx_ge_9.smt2",
+      "sha256": "5146c078e50ce084",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_C9xC7_w3_3_126_12_9_dz_ge_9.smt2",
+      "sha256": "ba5f08c2f8390a7c",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_D24_w3_3_96_8_8_dx_ge_8.smt2",
+      "sha256": "8f2bfd2bbcbeaba6",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_D24_w3_3_96_8_8_dz_ge_8.smt2",
+      "sha256": "bf5702d4adbe8226",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_Dic12_w3_3_96_8_8_dx_ge_8.smt2",
+      "sha256": "05daf1293d1509d6",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_Dic12_w3_3_96_8_8_dz_ge_8.smt2",
+      "sha256": "6909ea9e0e71f784",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_GL23_w2_4_96_8_8_dx_ge_8.smt2",
+      "sha256": "14793de2d8216490",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_GL23_w2_4_96_8_8_dz_ge_8.smt2",
+      "sha256": "c79f2f174333d5bb",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_Heis27xC2_w3_3_108_8_8_dx_ge_8.smt2",
+      "sha256": "503f208cb350de97",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_Heis27xC2_w3_3_108_8_8_dz_ge_8.smt2",
+      "sha256": "492defc8203f71db",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_Q8xC6_w3_3_96_8_8_dx_ge_8.smt2",
+      "sha256": "fd2e57dfd111227e",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_Q8xC6_w3_3_96_8_8_dz_ge_8.smt2",
+      "sha256": "e1513f5bfc1f746f",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_SL23xC2_w3_3_96_8_8_dx_ge_8.smt2",
+      "sha256": "abbe7fbe781fe79b",
+      "status": "UNSAT_REPLAYED"
+    },
+    {
+      "file": "formal_proofs/smt2/qldpc_2BGA_SL23xC2_w3_3_96_8_8_dz_ge_8.smt2",
+      "sha256": "b0b5a42a8ec8b55f",
       "status": "UNSAT_REPLAYED"
     },
     {
@@ -750,12 +912,97 @@
     }
   ],
   "avx2_silicon": {
-    "kernels_verified": 15,
-    "max_block32_speedup_x": 4.959,
-    "sha256": "afd8b3824e5fc7cf",
+    "kernels_verified": 17,
+    "max_block32_speedup_x": 5.607,
+    "sha256": "818e31588173cdf3",
     "status": "SILICON_VERIFIED"
   },
   "all_passed": true,
-  "total_exact_tensor_coords_verified": 415674,
-  "elapsed_sec": 17.596
+  "quantum_tcount_gf2m": [
+    {
+      "benchmark": "gf2_4_mult",
+      "n_qubits": 12,
+      "t_omega": 39,
+      "t_alphatensor": 39,
+      "t_prev_sota": 47,
+      "status": "EXACT_SIG_AND_CLIFFORD_VERIFIED"
+    },
+    {
+      "benchmark": "gf2_5_mult",
+      "n_qubits": 15,
+      "t_omega": 63,
+      "t_alphatensor": 59,
+      "t_prev_sota": 84,
+      "status": "EXACT_SIG_AND_CLIFFORD_VERIFIED"
+    },
+    {
+      "benchmark": "gf2_6_mult",
+      "n_qubits": 18,
+      "t_omega": 79,
+      "t_alphatensor": 77,
+      "t_prev_sota": 118,
+      "status": "EXACT_SIG_AND_CLIFFORD_VERIFIED"
+    },
+    {
+      "benchmark": "gf2_7_mult",
+      "n_qubits": 21,
+      "t_omega": 117,
+      "t_alphatensor": 104,
+      "t_prev_sota": 167,
+      "status": "EXACT_SIG_AND_CLIFFORD_VERIFIED"
+    },
+    {
+      "benchmark": "gf2_8_mult",
+      "n_qubits": 24,
+      "t_omega": 143,
+      "t_alphatensor": 123,
+      "t_prev_sota": 215,
+      "status": "EXACT_SIG_AND_CLIFFORD_VERIFIED"
+    }
+  ],
+  "krawczyk_certificates": [
+    {
+      "algebra": "octonion_R8",
+      "rank": 25,
+      "implied_sedenion_R": 100,
+      "kappa_exact": 4.136577291244411e-06,
+      "rho_exact": 1e-11,
+      "sha256": "56675ff0e129b5fc",
+      "status": "KRAWCZYK_EXACT_RATIONAL_CERTIFIED"
+    },
+    {
+      "algebra": "albert_j3_octonion",
+      "rank": 142,
+      "kappa_exact": 0.0015606173514834485,
+      "rho_exact": 1e-09,
+      "sha256": "a09328fe0ac2de26",
+      "status": "KRAWCZYK_EXACT_RATIONAL_CERTIFIED"
+    },
+    {
+      "algebra": "jordan_h3_complex",
+      "rank": 21,
+      "kappa_exact": 4.646508572093737e-07,
+      "rho_exact": 1e-11,
+      "sha256": "1c4af0f476252461",
+      "status": "KRAWCZYK_EXACT_RATIONAL_CERTIFIED"
+    },
+    {
+      "algebra": "jordan_h3_quat",
+      "rank": 49,
+      "kappa_exact": 3.965872028641919e-06,
+      "rho_exact": 1e-11,
+      "sha256": "88a338b9f5c0cbd2",
+      "status": "KRAWCZYK_EXACT_RATIONAL_CERTIFIED"
+    },
+    {
+      "algebra": "jordan_h3_real",
+      "rank": 12,
+      "kappa_exact": 1.2499795964536387e-08,
+      "rho_exact": 1e-11,
+      "sha256": "09cf6d0dfe5c04c2",
+      "status": "KRAWCZYK_EXACT_RATIONAL_CERTIFIED"
+    }
+  ],
+  "total_exact_tensor_coords_verified": 416674,
+  "elapsed_sec": 83.632
 }
