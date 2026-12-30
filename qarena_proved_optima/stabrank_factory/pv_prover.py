@@ -82,6 +82,16 @@ if _DLL_PATH:
             ctypes.c_uint32,
         ]
         _CKERN.exact_codim0_or_1_c.restype = ctypes.c_int
+    if hasattr(_CKERN, "batch_proj_n5_c"):
+        _CKERN.batch_proj_n5_c.argtypes = [
+            _u32p, ctypes.c_int, ctypes.c_int,
+            _i32p, _i32p, ctypes.c_int,
+            _u32p, ctypes.c_int,
+            _u32p, ctypes.c_int,
+            ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int, ctypes.c_int,
+            _i32p,
+        ]
+        _CKERN.batch_proj_n5_c.restype = ctypes.c_int
 
 # ---------------------------------------------------------------------------
 # Signed Pauli representation on n qubits:
@@ -729,17 +739,16 @@ def project_pauli_to_proj(x: int, z: int, s: int, n: int, xg: int, zg: int, sg: 
     return x_sub, z_sub, s
 
 
-def build_projected_orbit_fn(n: int, g_rep: Tuple[int, int, int], gens_with_inv: List[Tuple], max_stab_gens: int = 24):
-    """Given n-qubit Pauli symmetry generators `[(fn, inv_fn), ...]` fixing target span,
-    compute Schreier generators of Stab_G(g_rep) via BFS on the orbit of g_rep, transport them
-    to (n-1)-qubit Paulis via lift/project, and return a fast exact orbit_fn for (n-1) qubits!
+def build_projected_group(n: int, g_rep: Tuple[int, int, int], gens_with_inv: List[Tuple], max_stab_gens: int = 24):
+    """Compute Schreier generators of Stab_G(g_rep), transport them to (n-1)-qubit Paulis via
+    lift/project, and return `(orbit_fn, sub_gens_with_inv)` with O(1) table-backed generators
+    so multi-level recursion (n=7 -> n=6 -> n=5) preserves full exact symmetry at every depth!
     """
     xg, zg, sg = g_rep
     g_code = pauli_code(xg, zg, sg, n)
-    # BFS orbit of g_code, storing shortest word (list of gen indices) from g_code -> u
     word: Dict[int, List[int]] = {g_code: []}
     queue = [g_code]
-    stab_words: List[List[Tuple[int, bool]]] = []  # sequence of (gen_idx, is_inv)
+    stab_words: List[List[Tuple[int, bool]]] = []
 
     def apply_step(code: int, gi: int, is_inv: bool) -> int:
         x, z, s = pauli_decode(code, n)
@@ -758,13 +767,12 @@ def build_projected_orbit_fn(n: int, g_rep: Tuple[int, int, int], gens_with_inv:
                 word[v] = wu + [gi]
                 queue.append(v)
             elif len(stab_words) < max_stab_gens * 4:
-                # Schreier generator: word[v]^{-1} * gi * word[u] fixes g_code!
                 sw = [(idx, False) for idx in wu] + [(gi, False)] + [(idx, True) for idx in reversed(word[v])]
                 if sw:
                     stab_words.append(sw)
 
-    # Transport Schreier generators to (n-1)-qubit Pauli codes via union-find!
     nm1 = n - 1
+    total_sub = 2 * (1 << (2 * nm1))
     sub_codes = [pauli_code(x, z, s, nm1) for x in range(1 << nm1) for z in range(1 << nm1) if (x or z) for s in (0, 1)]
     sub_idx = {c: i for i, c in enumerate(sub_codes)}
     parent = list(range(len(sub_codes)))
@@ -783,13 +791,13 @@ def build_projected_orbit_fn(n: int, g_rep: Tuple[int, int, int], gens_with_inv:
             else:
                 parent[ra] = rb
 
-    # Deduplicate transported generators on a few probe Paulis first so we only union with genuinely distinct ones!
     probes = [sub_codes[i] for i in range(0, min(len(sub_codes), 16), 3)]
     seen_sigs = set()
-    used_gens = 0
+    sub_gens_with_inv = []
     for sw in stab_words:
-        if used_gens >= max_stab_gens:
+        if len(sub_gens_with_inv) >= max_stab_gens:
             break
+
         def eval_sub(c_sub: int) -> int:
             xs, zs, ss = pauli_decode(c_sub, nm1)
             xl, zl, sl = lift_pauli_from_proj(xs, zs, ss, n, xg, zg, sg)
@@ -804,14 +812,31 @@ def build_projected_orbit_fn(n: int, g_rep: Tuple[int, int, int], gens_with_inv:
         if sig in seen_sigs or sig == tuple(probes):
             continue
         seen_sigs.add(sig)
-        used_gens += 1
+        fwd_tbl = [0] * total_sub
+        inv_tbl = [0] * total_sub
         for i, c_sub in enumerate(sub_codes):
             img_c = eval_sub(c_sub)
+            fwd_tbl[c_sub] = img_c
+            inv_tbl[img_c] = c_sub
             if img_c in sub_idx:
                 union(i, sub_idx[img_c])
 
+        def _make_fn(tbl, bits):
+            mask = (1 << bits) - 1
+            def _f(x: int, z: int, s: int) -> Tuple[int, int, int]:
+                c = tbl[(((x << bits) | z) << 1) | (s & 1)]
+                return ((c >> (bits + 1)) & mask, (c >> 1) & mask, c & 1)
+            return _f
+
+        sub_gens_with_inv.append((_make_fn(fwd_tbl, nm1), _make_fn(inv_tbl, nm1)))
+
     orb_map = {c: find(i) for i, c in enumerate(sub_codes)}
-    return lambda x, z, s, _n: (orb_map[pauli_code(x, z, s, nm1)],)
+    return (lambda x, z, s, _n: (orb_map[pauli_code(x, z, s, nm1)],)), sub_gens_with_inv
+
+
+def build_projected_orbit_fn(n: int, g_rep: Tuple[int, int, int], gens_with_inv: List[Tuple], max_stab_gens: int = 24):
+    orb_fn, _ = build_projected_group(n, g_rep, gens_with_inv, max_stab_gens=max_stab_gens)
+    return orb_fn
 
 
 def detect_qubit_swap_symmetries(T_fp: np.ndarray, n: int, p: int = P1) -> List[List[int]]:
@@ -877,6 +902,7 @@ def prove_rank_ge(
     verbose: bool = False,
     depth_indent: str = "",
     max_cheap_frac: float = 0.45,
+    gens_with_inv: Optional[List[Tuple]] = None,
 ) -> Tuple[bool, Optional[Tuple], Dict]:
     """Attempt to certify chi(comps) >= target_lb (i.e. exclude rank r = target_lb - 1).
 
@@ -1006,7 +1032,35 @@ def prove_rank_ge(
     # Lazy pair_cheap optimization: compute cheap_codes first, enumerate vocab, and ONLY compute
     # pair_cheap on orbits whose Paulis actually appear in >= 2 vocabulary states!
     cheap_orbits: List[Tuple[Tuple, List[int]]] = []
-    if n == 4 and 2 <= r <= 5 and _CKERN is not None and hasattr(_CKERN, "batch_proj_exact_n4_c"):
+    if n == 5 and 3 <= r <= 6 and _CKERN is not None and hasattr(_CKERN, "batch_proj_n5_c"):
+        get_all_stabs_fp(3)
+        get_all_stabs_fp(4)
+        V3_u = _STAB_U32_CACHE[3]
+        V4_u = _STAB_U32_CACHE[4]
+        T_u = np.ascontiguousarray(T_fp % P1, dtype=np.uint32)
+        rep_codes = np.array([members[0] for _, members in sorted_orbs], dtype=np.int32)
+        orb_sizes = np.array([len(members) for _, members in sorted_orbs], dtype=np.int32)
+        out_lb = np.zeros(len(sorted_orbs), dtype=np.int32)
+        cheap_cap_n4 = int(510 * max_cheap_frac)
+        aborted = _CKERN.batch_proj_n5_c(
+            T_u.ctypes.data_as(ctypes.POINTER(ctypes.c_uint32)), d, r,
+            rep_codes.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            orb_sizes.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            len(sorted_orbs),
+            V3_u.ctypes.data_as(ctypes.POINTER(ctypes.c_uint32)), V3_u.shape[0],
+            V4_u.ctypes.data_as(ctypes.POINTER(ctypes.c_uint32)), V4_u.shape[0],
+            ctypes.c_uint32(P1), ctypes.c_uint32(I1), cheap_cap, cheap_cap_n4,
+            out_lb.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+        )
+        if aborted == 1:
+            return False, None, {"n": n, "r": r, "aborted": True}
+        for oi, (okey, members) in enumerate(sorted_orbs):
+            lb_val = int(out_lb[oi])
+            orbit_lbs[okey] = lb_val
+            if lb_val < r:
+                cheap_codes.update(members)
+                cheap_orbits.append((okey, members))
+    elif n == 4 and 2 <= r <= 5 and _CKERN is not None and hasattr(_CKERN, "batch_proj_exact_n4_c"):
         get_all_stabs_fp(3)
         V3_u = _STAB_U32_CACHE[3]
         T_u = np.ascontiguousarray(T_fp % P1, dtype=np.uint32)
@@ -1046,7 +1100,14 @@ def prove_rank_ge(
         for oi, (okey, members) in enumerate(sorted_orbs):
             x, z, s = pauli_decode(members[0], n)
             proj = pauli_project_down(comps, n, x, z, s)
-            ok_r, _, _ = prove_rank_ge(proj, n - 1, r, orbit_fn=None, verbose=False, max_cheap_frac=max_cheap_frac)
+            sub_orb = None
+            sub_gens = None
+            if gens_with_inv and n >= 6:
+                sub_orb, sub_gens = build_projected_group(n, (x, z, s), gens_with_inv, max_stab_gens=16)
+            ok_r, _, _ = prove_rank_ge(
+                proj, n - 1, r, orbit_fn=sub_orb, verbose=False,
+                max_cheap_frac=max_cheap_frac, gens_with_inv=sub_gens,
+            )
             if ok_r:
                 orbit_lbs[okey] = r
             else:
