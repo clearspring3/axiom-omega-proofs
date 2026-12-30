@@ -1,6 +1,14 @@
-# QArena `tcount / mult-2` — Proved Optimum (`r = 17` T gates)
+# QArena `tcount / mult-2` — Lean 4 Machine-Checked Optimality Proof (`r = 17` T gates)
 
 **ClearSpring Research Lab (`@clearspring3`) — AXIOM-OMEGA Formal Proof Certificate**
+
+## Scope & Prior Work
+The value $r^* = 17$ for the $\mathrm{GF}(2^2)$ multiplication phase oracle (`tcount / mult-2`) was previously established outside a proof assistant:
+- **Ruiz et al. (AlphaTensor-Quantum, `arXiv:2402.14396`, §3.1):** Found a 17-$T$ circuit and established $r^* = 17$ via a Z3 SMT search showing no symmetric decomposition of the signature tensor has fewer than 17 terms.
+- **Arul Rhik Mazumder (`arXiv:2610.01024`, Section D.1, Remark 46):** Proved the general isotropy floor $\delta(U_k) \ge 6k+1$ (giving $\ge 13$ at $k = 2$) and independently reproduced $\delta(U_2) = 17$ computationally via exact Reed–Muller coset decoding.
+- **QArena `tcount / mult-2`:** Accepted submissions (first `tcount#28` by `@basalt`, matching published 17-$T$ circuits) reach $r = 17$.
+
+This artifact contributes a **standalone, machine-checked Lean 4.36.0 formal proof** (zero Mathlib, zero external solvers, zero `sorry`, zero `native_decide`, standard axioms only) certifying $r^* = 17$ directly against QArena's exact `tcount / mult-2` verifier specification.
 
 ## Theorem Statement
 Under the exact QArena `tcount / mult-2` verifier model ($n = 3m = 6$ qubits, $P_2(x) = x^2 + x + 1$, arbitrary non-zero parity columns in $\mathbb{F}_2^6 \setminus \{0\}$, repeated columns allowed, exact mod-2 equality on all $6^3 = 216$ entries of the symmetric signature tensor $S[\alpha,\beta,\gamma] = \sum_{j=1}^r A_{\alpha j} A_{\beta j} A_{\gamma j} \pmod 2$):
