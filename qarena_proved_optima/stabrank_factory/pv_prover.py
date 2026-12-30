@@ -1197,7 +1197,13 @@ def prove_rank_ge(
             if any(pauli_freq.get(c, 0) >= 2 for c in members):
                 x, z, s = pauli_decode(members[0], n)
                 proj = pauli_project_down(comps, n, x, z, s)
-                ok_rm1, _, _ = prove_rank_ge(proj, n - 1, r - 1, orbit_fn=None, verbose=False, max_cheap_frac=max_cheap_frac)
+                sub_orb = None
+                if gens_with_inv and n >= 6:
+                    sub_orb, _ = build_projected_group(n, (x, z, s), gens_with_inv, max_stab_gens=16)
+                ok_rm1, _, _ = prove_rank_ge(
+                    proj, n - 1, r - 1, orbit_fn=sub_orb, verbose=False,
+                    max_cheap_frac=min(max_cheap_frac, 0.45), max_vocab=256,
+                )
                 if not ok_rm1:
                     orbit_lbs[okey] = r - 2
                     cheap_pair_codes.update(members)
@@ -1223,9 +1229,43 @@ def prove_rank_ge(
                 for idx in holders:
                     compat[idx] &= ~m
 
+    # Symmetry-reduce first vertex WLOG using gens_with_inv when nv is non-trivial!
+    seed_tuples = None
+    if gens_with_inv and nv >= 16 and r >= 3:
+        key_to_idx = {frozenset(fg): i for i, fg in enumerate(full_groups)}
+        gen_perms = []
+        valid_sym = True
+        for f, _ in gens_with_inv:
+            perm = [0] * nv
+            for i, fg in enumerate(full_groups):
+                img = frozenset(pauli_code(*f(*pauli_decode(c, n)), n) for c in fg)
+                if img not in key_to_idx:
+                    valid_sym = False
+                    break
+                perm[i] = key_to_idx[img]
+            if not valid_sym:
+                break
+            gen_perms.append(perm)
+        if valid_sym and gen_perms:
+            seen_v = [False] * nv
+            seed_tuples = []
+            for i in range(nv):
+                if seen_v[i]:
+                    continue
+                seed_tuples.append((i,))
+                q = [i]
+                seen_v[i] = True
+                while q:
+                    u = q.pop()
+                    for perm in gen_perms:
+                        w = perm[u]
+                        if not seen_v[w]:
+                            seen_v[w] = True
+                            q.append(w)
+
     # Recursive search choosing r - 2 mutually compatible terms, then O(|avail|) quotient-pair check!
     if _CKERN is not None and hasattr(_CKERN, "search_k_c") and T_fp.shape[1] <= 512 and r >= 3:
-        sol, _ = search_k_fast(T_fp, V, compat, r, p=P1)
+        sol, _ = search_k_fast(T_fp, V, compat, r, p=P1, seed_tuples=seed_tuples)
         return (sol is None), sol, {"n": n, "r": r, "cheap": len(cheap_codes), "pair_cheap": len(cheap_pair_codes), "vocab": nv}
 
     def search_k(chosen: List[int], avail_mask: int) -> Optional[Tuple[int, ...]]:
