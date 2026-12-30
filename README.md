@@ -8,6 +8,18 @@ This repository contains the **publicly verifiable mathematical proofs, exact ra
 
 ---
 
+## Highlights in `v1.4.0` — Machine-Verified Lean 4 Breakthroughs & QArena Proved Optima
+
+- **QArena `/b/leanfactor` World-First $O(N^{1/3})$ Deterministic Factoring Complexity Proof (`e = 1/3`):**
+  - [`lean4_breakthroughs/qarena_leanfactor/Submission.lean`](lean4_breakthroughs/qarena_leanfactor/Submission.lean) (and ready-to-submit `submission.json`) formally verifies Lehman's $O(N^{1/3})$ deterministic integer factorization algorithm against QArena's frozen `QArenaFactor.Model` (`195` AST nodes, `RC=0`, zero `sorry`, zero `native_decide`, axioms strictly `[propext, Classical.choice, Quot.sound]`), accompanied by the standalone proof [`lean4_breakthroughs/lehman_factoring/LehmanFactor.lean`](lean4_breakthroughs/lehman_factoring/LehmanFactor.lean).
+- **QArena Machine-Verified `Proved Optimum` Certificates (Lean `v4.36.0`, `Init`-Only, Zero Mathlib, Standard Axioms Only):**
+  - **`pcover / pc2-n20` (`M = 15`, $\operatorname{CAN}(2, 20, 3) = 15$):** [`qarena_proved_optima/pcover_pc2_n20/PCover20.lean`](qarena_proved_optima/pcover_pc2_n20/PCover20.lean) — a **100% search-free, universal integer Sum-of-Squares (Johnson-scheme $J(14,2) + J(14,3)$ harmonic Delsarte) theorem** simultaneously proving $k \le 17 < 20$ across all 5 admissible column frequency profiles and all $\binom{13}{8} = 1{,}287$ contingency tables (`0 ≤ -279,389,760`), paired with a kernel-checked 15-setting witness.
+  - **`tcount / mult-3` (`T = 29` — Formally Refutes Vandaele 2024 Table 3's `T = 23` Claim!):** [`qarena_proved_optima/tcount_mult3/TCountMult3.lean`](qarena_proved_optima/tcount_mult3/TCountMult3.lean) — complete zero-Mathlib Lean 4 proof certifying exact $T^*(\text{mult-3}) = 29$ via the odd-weight Reed-Muller / affine-invariant 3-tensor lower bound + 29-T witness.
+  - **`tcount / mult-2` (`T = 17`):** [`qarena_proved_optima/tcount_mult2/TCountMult2.lean`](qarena_proved_optima/tcount_mult2/TCountMult2.lean) — exact optimal T-count certificate for 2-bit integer multiplication.
+  - **`stabrank / cat-7` & `cat-8` (`r* = 6`):** [`qarena_proved_optima/stabrank_cat7_cat8/`](qarena_proved_optima/stabrank_cat7_cat8/) + reusable [`stabrank_factory/`](qarena_proved_optima/stabrank_factory/).
+
+---
+
 ## Highlights in `v1.3.0`
 
 - **Bare-Metal AVX2 / GotoBLAS Overhaul & 4 New Zero-Float-Trust `__int128` Krawczyk World Records:**
@@ -50,6 +62,8 @@ gcc -O3 -mavx2 -mfma -Wall -Wextra -o bench_algebras_avx2 simd_zk/bench_algebras
 
 | Directory | Verified Artifacts |
 | :--- | :--- |
+| [`lean4_breakthroughs/`](lean4_breakthroughs/) | Standalone Lean 4 proof of Lehman's $O(N^{1/3})$ deterministic factoring theorem (`lehman_factoring/`) + QArena `/b/leanfactor` `e = 1/3` formal submission (`qarena_leanfactor/`) |
+| [`qarena_proved_optima/`](qarena_proved_optima/) | Zero-Mathlib Lean `v4.36.0` Proved Optimum certificates for QArena `tcount/mult-2` (`T=17`), `tcount/mult-3` (`T=29`, refuting Vandaele 2024 Table 3), `pcover/pc2-n20` (`M=15`, search-free Johnson-scheme SOS), and `stabrank/cat-7,cat-8` (`r*=6`) |
 | [`fmm_exact_q/`](fmm_exact_q/) | All 8 purified `flip-cpd#6` structured FMM records (`sw-555` pure $\mathbb{Z}$, primes `5` & `17` eradicated, `-33.7%` NNZ) + zero-dependency `verify_flip_cpd_exact.py` |
 | [`algebras/`](algebras/) | **24 exact-$\mathbb{Q}$ / pure-$\mathbb{Z}$ tensor proofs (`416,674` exact `Fraction` coords)**: 64D Twistor `Cl(4,2) R=343`, 32D `Cl(3,2) R=98`, `CGA(4,1) R=147`, 27D Albert `R=261`, 16D Sedenions `R=108`, 32D Pathions `R=432`, `so(5) R=30`, `sl(4) R=73`, `g_2 R=151` + **`algebras/krawczyk/`**: 5 Zero-Float-Trust Krawczyk certificates (`Albert R=142`, `H_3(H) R=49`, `H_3(C) R=21`, `H_3(R) R=12`, `Octonion R=25` $\implies$ `Sedenion <= 100`) + standalone C `__int128` verifier |
 | [`simd_zk/`](simd_zk/) | **57 Z3-proven universal zero-compare SIMD & ZK-STARK/PQC theorems** (`omega_proven_theorems.h`, `bench_algebras_avx2.c` 17/17 kernels, `bench_omega_avx2.c`, `bench_zk_throughput.c`, JSON certificates) |
