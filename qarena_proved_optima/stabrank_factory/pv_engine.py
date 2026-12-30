@@ -283,6 +283,19 @@ def target_cat(m: int) -> List[Tuple[np.ndarray, np.ndarray]]:
     return [(re, im)]
 
 
+def target_cs(m: int) -> List[Tuple[np.ndarray, np.ndarray]]:
+    """Exact 2m-qubit CS^m target: i^{sum_{j=0}^{m-1} x_{2j} x_{2j+1}} (matches stabrank.py)."""
+    n = 2 * m
+    x = np.arange(1 << n, dtype=np.int64)
+    e = np.zeros(1 << n, dtype=np.int64)
+    for j in range(m):
+        e += ((x >> (2 * j)) & 1) & ((x >> (2 * j + 1)) & 1)
+    e &= 3
+    re = np.where(e == 0, 1, np.where(e == 2, -1, 0))
+    im = np.where(e == 1, 1, np.where(e == 3, -1, 0))
+    return [(re, im)]
+
+
 if __name__ == "__main__":
     t0 = time.time()
     for n in (1, 2, 3):

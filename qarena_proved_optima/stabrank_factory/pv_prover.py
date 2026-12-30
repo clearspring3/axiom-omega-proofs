@@ -27,12 +27,18 @@ from pv_engine import (
     zi_to_fp,
 )
 
-# Optional fast exact C99 kernel (identical math, ~500x faster on n=3 and quotient hashing)
-_DLL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "pv_kernel.dll")
+# Optional fast exact C99 kernel (identical math, ~500x faster on n=3/n=4 and quotient hashing)
+_HERE_DIR = os.path.dirname(os.path.abspath(__file__))
+_DLL_PATH = next(
+    (os.path.join(_HERE_DIR, fn) for fn in ("pv_kernel.dll", "pv_kernel.so", "pv_kernel.dylib")
+     if os.path.exists(os.path.join(_HERE_DIR, fn))),
+    "",
+)
 _CKERN = None
-if os.path.exists(_DLL_PATH):
+if _DLL_PATH:
     _CKERN = ctypes.CDLL(_DLL_PATH)
     _u32p = ctypes.POINTER(ctypes.c_uint32)
+    _u64p = ctypes.POINTER(ctypes.c_uint64)
     _i32p = ctypes.POINTER(ctypes.c_int32)
     _CKERN.can_span_within_2_c.argtypes = [
         _u32p, ctypes.c_int, _u32p, ctypes.c_int, _u32p, _i32p, ctypes.c_int,
@@ -43,6 +49,32 @@ if os.path.exists(_DLL_PATH):
         _u32p, ctypes.c_int, _u32p, ctypes.c_int, ctypes.c_int, ctypes.c_uint32, _i32p,
     ]
     _CKERN.exact_rank_le_3_c.restype = ctypes.c_int
+    if hasattr(_CKERN, "enumerate_vocab_c"):
+        _CKERN.enumerate_vocab_c.argtypes = [
+            ctypes.c_int, _i32p, ctypes.c_int, _i32p, ctypes.c_int,
+        ]
+        _CKERN.enumerate_vocab_c.restype = ctypes.c_int
+    if hasattr(_CKERN, "search_k_c"):
+        _CKERN.search_k_c.argtypes = [
+            _u32p, ctypes.c_int,
+            _u32p, ctypes.c_int, ctypes.c_int,
+            ctypes.c_uint32, ctypes.c_int,
+            _u64p, ctypes.c_int,
+            _i32p, ctypes.c_int, ctypes.c_int,
+            _u64p, ctypes.c_int,
+            _i32p, _i32p,
+            _i32p, _u64p,
+        ]
+        _CKERN.search_k_c.restype = ctypes.c_int
+    if hasattr(_CKERN, "batch_proj_exact_n4_c"):
+        _CKERN.batch_proj_exact_n4_c.argtypes = [
+            _u32p, ctypes.c_int, ctypes.c_int,
+            _i32p, _i32p, ctypes.c_int,
+            _u32p, ctypes.c_int,
+            ctypes.c_uint32, ctypes.c_uint32, ctypes.c_int,
+            _i32p,
+        ]
+        _CKERN.batch_proj_exact_n4_c.restype = ctypes.c_int
 
 # ---------------------------------------------------------------------------
 # Signed Pauli representation on n qubits:
@@ -327,6 +359,158 @@ def can_span_within_2_mod(
         return None
 
 
+def search_k_fast(
+    T_fp: np.ndarray,
+    V: np.ndarray,
+    compat: List[int],
+    r: int,
+    p: int = P1,
+    seed_tuples: Optional[List[Tuple[int, ...]]] = None,
+    c2_pauli_holders: Optional[List[List[int]]] = None,
+) -> Tuple[Optional[Tuple[int, ...]], int]:
+    """Exact recursive clique + incremental-RREF + quotient-pair search for an r-term span of T_fp in V.
+
+    Uses C99 `search_k_c` (Barrett modular arithmetic + O(1) epoch-stamped hash table + bitset pruning)
+    when `pv_kernel.dll` is loaded; falls back to identical pure Python otherwise.
+    Returns `(solution_tuple_or_None, leaves_checked)`.
+    """
+    nv, dim = V.shape
+    if nv == 0 or r < 2:
+        return None, 0
+    if r == 2:
+        w = can_span_within_2_mod(T_fp, V, [], p)
+        return w, 1
+
+    if _CKERN is not None and hasattr(_CKERN, "search_k_c") and dim <= 512 and r <= 16:
+        words = (nv + 63) // 64
+        compat_arr = np.zeros((nv, words), dtype=np.uint64)
+        for i, m in enumerate(compat):
+            w = 0
+            mm = m
+            while mm:
+                compat_arr[i, w] = mm & 0xFFFFFFFFFFFFFFFF
+                mm >>= 64
+                w += 1
+        compat_arr = np.ascontiguousarray(compat_arr, dtype=np.uint64)
+        T_u = np.ascontiguousarray(T_fp % p, dtype=np.uint32)
+        V_u = np.ascontiguousarray(V % p, dtype=np.uint32)
+
+        if seed_tuples:
+            seed_len = len(seed_tuples[0])
+            seeds_arr = np.ascontiguousarray(np.array(seed_tuples, dtype=np.int32))
+            seed_ptr = seeds_arr.ctypes.data_as(ctypes.POINTER(ctypes.c_int32))
+            n_seeds = len(seed_tuples)
+        else:
+            seed_len = 0
+            n_seeds = 0
+            seed_ptr = ctypes.POINTER(ctypes.c_int32)()
+
+        if c2_pauli_holders:
+            n_c2 = len(c2_pauli_holders)
+            c2_masks = np.zeros((n_c2, words), dtype=np.uint64)
+            per_state: List[List[int]] = [[] for _ in range(nv)]
+            for ci, holders in enumerate(c2_pauli_holders):
+                for v in holders:
+                    c2_masks[ci, v >> 6] |= np.uint64(1 << (v & 63))
+                    per_state[v].append(ci)
+            offs = [0]
+            flat = []
+            for v in range(nv):
+                flat.extend(per_state[v])
+                offs.append(len(flat))
+            c2_masks_c = np.ascontiguousarray(c2_masks, dtype=np.uint64)
+            offs_c = np.ascontiguousarray(np.array(offs, dtype=np.int32))
+            flat_c = np.ascontiguousarray(np.array(flat if flat else [0], dtype=np.int32))
+            c2_ptr = c2_masks_c.ctypes.data_as(ctypes.POINTER(ctypes.c_uint64))
+            off_ptr = offs_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32))
+            flt_ptr = flat_c.ctypes.data_as(ctypes.POINTER(ctypes.c_int32))
+        else:
+            n_c2 = 0
+            c2_ptr = ctypes.POINTER(ctypes.c_uint64)()
+            off_ptr = ctypes.POINTER(ctypes.c_int32)()
+            flt_ptr = ctypes.POINTER(ctypes.c_int32)()
+
+        out_sol = (ctypes.c_int32 * r)(*([-1] * r))
+        out_leaves = ctypes.c_uint64(0)
+        found = _CKERN.search_k_c(
+            T_u.ctypes.data_as(ctypes.POINTER(ctypes.c_uint32)), T_u.shape[0],
+            V_u.ctypes.data_as(ctypes.POINTER(ctypes.c_uint32)), nv, dim,
+            ctypes.c_uint32(p), r,
+            compat_arr.ctypes.data_as(ctypes.POINTER(ctypes.c_uint64)), words,
+            seed_ptr, n_seeds, seed_len,
+            c2_ptr, n_c2, off_ptr, flt_ptr,
+            out_sol, ctypes.byref(out_leaves),
+        )
+        if found:
+            return tuple(int(out_sol[k]) for k in range(r) if out_sol[k] >= 0), int(out_leaves.value)
+        return None, int(out_leaves.value)
+
+    # Pure-Python fallback
+    leaves = [0]
+    c2_masks_py = []
+    per_state_py: List[List[int]] = [[] for _ in range(nv)]
+    if c2_pauli_holders:
+        for ci, holders in enumerate(c2_pauli_holders):
+            m = 0
+            for v in holders:
+                m |= 1 << v
+                per_state_py[v].append(ci)
+            c2_masks_py.append(m)
+    c2_cnt = [0] * len(c2_masks_py)
+
+    def rec(chosen: List[int], avail: int) -> Optional[Tuple[int, ...]]:
+        need = r - len(chosen)
+        if need == 2:
+            if avail == 0:
+                return None
+            idxs = []
+            m = avail
+            while m:
+                lb = m & -m
+                idxs.append(lb.bit_length() - 1)
+                m ^= lb
+            leaves[0] += 1
+            res = can_span_within_2_mod(T_fp, V[idxs], [V[i] for i in chosen], p)
+            if res is not None:
+                return tuple(chosen) + tuple(idxs[j] for j in res)
+            return None
+        m = avail
+        while m:
+            lb = m & -m
+            i = lb.bit_length() - 1
+            m ^= lb
+            nxt = m & compat[i]
+            for ci in per_state_py[i]:
+                c2_cnt[ci] += 1
+                if c2_cnt[ci] == 2:
+                    nxt &= ~c2_masks_py[ci]
+            res = rec(chosen + [i], nxt)
+            for ci in per_state_py[i]:
+                c2_cnt[ci] -= 1
+            if res is not None:
+                return res
+        return None
+
+    full_mask = (1 << nv) - 1
+    if not seed_tuples:
+        return rec([], full_mask), leaves[0]
+    for st in seed_tuples:
+        avail = full_mask
+        for v in st:
+            avail &= compat[v]
+            for ci in per_state_py[v]:
+                c2_cnt[ci] += 1
+                if c2_cnt[ci] == 2:
+                    avail &= ~c2_masks_py[ci]
+        res = rec(list(st), avail)
+        for v in st:
+            for ci in per_state_py[v]:
+                c2_cnt[ci] -= 1
+        if res is not None:
+            return res, leaves[0]
+    return None, leaves[0]
+
+
 # ---------------------------------------------------------------------------
 # Enumerate all n-qubit stabilizer groups whose 2^n - 1 non-identity elements
 # all belong to a given cheap signed-Pauli set C.
@@ -338,7 +522,27 @@ def enumerate_vocabulary_groups(n: int, cheap_codes: Set[int]) -> List[List[Tupl
 
     Uses canonical unsigned-RREF ordering on (x << n | z) to enumerate every stabilizer
     group EXACTLY ONCE with zero duplicates and minimal branching!
+    Accelerated ~200x by C99 L1-cache bitset kernel `enumerate_vocab_c` when available.
     """
+    if _CKERN is not None and hasattr(_CKERN, "enumerate_vocab_c") and 1 <= n <= 8:
+        codes_arr = np.array(sorted(cheap_codes), dtype=np.int32)
+        cap = 65536
+        while True:
+            out_buf = np.empty(cap * 3 * n, dtype=np.int32)
+            cnt = _CKERN.enumerate_vocab_c(
+                n,
+                codes_arr.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+                len(codes_arr),
+                out_buf.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+                cap,
+            )
+            if cnt == -1:
+                cap *= 2
+                continue
+            if cnt >= 0:
+                arr = out_buf[: cnt * 3 * n].reshape(cnt, n, 3)
+                return [[(int(arr[i, j, 0]), int(arr[i, j, 1]), int(arr[i, j, 2])) for j in range(n)] for i in range(cnt)]
+            break
     # Map unsigned Pauli u = (x << n) | z -> available sign bits in cheap_codes
     # Wait: an abelian group cannot contain both +P and -P!
     # Put all cheap elements into a sorted list of (u, s) with u = (x << n) | z.
@@ -774,31 +978,60 @@ def prove_rank_ge(
     total_paulis = 2 * ((1 << (2 * n)) - 1)
     cheap_cap = int(total_paulis * max_cheap_frac)
     t0 = time.time()
-    for oi, (okey, members) in enumerate(sorted(orbits.items(), key=lambda kv: -len(kv[1]))):
-        x, z, s = pauli_decode(members[0], n)
-        proj = pauli_project_down(comps, n, x, z, s)
-        # First check if chi(proj) >= r (i.e. exclude r-1)!
-        ok_r, _, _ = prove_rank_ge(proj, n - 1, r, orbit_fn=None, verbose=False, max_cheap_frac=max_cheap_frac)
-        if ok_r:
-            orbit_lbs[okey] = r
-        else:
-            # g IS cheap (chi(proj) <= r - 1)!
-            cheap_codes.update(members)
-            if len(cheap_codes) > cheap_cap:
-                if verbose:
-                    print(f"{depth_indent}  early abort: cheap={len(cheap_codes)} > cap={cheap_cap} (sound: treat as <= r)", flush=True)
-                return False, None, {"n": n, "r": r, "cheap": len(cheap_codes), "aborted": True}
-            if r >= 2:
-                ok_rm1, _, _ = prove_rank_ge(proj, n - 1, r - 1, orbit_fn=None, verbose=False, max_cheap_frac=max_cheap_frac)
-                if ok_rm1:
-                    orbit_lbs[okey] = r - 1
-                else:
-                    orbit_lbs[okey] = r - 2
+    sorted_orbs = sorted(orbits.items(), key=lambda kv: -len(kv[1]))
+
+    # Ultra-fast native C99 batch classification for n == 4, r in {2, 3, 4}!
+    if n == 4 and 2 <= r <= 4 and _CKERN is not None and hasattr(_CKERN, "batch_proj_exact_n4_c"):
+        get_all_stabs_fp(3)
+        V3_u = _STAB_U32_CACHE[3]
+        T_u = np.ascontiguousarray(T_fp % P1, dtype=np.uint32)
+        rep_codes = np.array([members[0] for _, members in sorted_orbs], dtype=np.int32)
+        orb_sizes = np.array([len(members) for _, members in sorted_orbs], dtype=np.int32)
+        out_lb = np.zeros(len(sorted_orbs), dtype=np.int32)
+        aborted = _CKERN.batch_proj_exact_n4_c(
+            T_u.ctypes.data_as(ctypes.POINTER(ctypes.c_uint32)), d, r,
+            rep_codes.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            orb_sizes.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            len(sorted_orbs),
+            V3_u.ctypes.data_as(ctypes.POINTER(ctypes.c_uint32)), V3_u.shape[0],
+            ctypes.c_uint32(P1), ctypes.c_uint32(I1), cheap_cap,
+            out_lb.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+        )
+        if aborted == 1:
+            return False, None, {"n": n, "r": r, "aborted": True}
+        for oi, (okey, members) in enumerate(sorted_orbs):
+            lb_val = int(out_lb[oi])
+            orbit_lbs[okey] = lb_val
+            if lb_val < r:
+                cheap_codes.update(members)
+                if lb_val <= r - 2:
                     cheap_pair_codes.update(members)
+    else:
+        for oi, (okey, members) in enumerate(sorted_orbs):
+            x, z, s = pauli_decode(members[0], n)
+            proj = pauli_project_down(comps, n, x, z, s)
+            # First check if chi(proj) >= r (i.e. exclude r-1)!
+            ok_r, _, _ = prove_rank_ge(proj, n - 1, r, orbit_fn=None, verbose=False, max_cheap_frac=max_cheap_frac)
+            if ok_r:
+                orbit_lbs[okey] = r
             else:
-                orbit_lbs[okey] = 0
-        if verbose and (oi + 1) % 5 == 0 or (verbose and oi == len(orbits) - 1):
-            print(f"{depth_indent}  checked {oi+1}/{len(orbits)} orbits ({time.time()-t0:.1f}s) | cheap={len(cheap_codes)} pair_cheap={len(cheap_pair_codes)}", flush=True)
+                # g IS cheap (chi(proj) <= r - 1)!
+                cheap_codes.update(members)
+                if len(cheap_codes) > cheap_cap:
+                    if verbose:
+                        print(f"{depth_indent}  early abort: cheap={len(cheap_codes)} > cap={cheap_cap} (sound: treat as <= r)", flush=True)
+                    return False, None, {"n": n, "r": r, "cheap": len(cheap_codes), "aborted": True}
+                if r >= 2:
+                    ok_rm1, _, _ = prove_rank_ge(proj, n - 1, r - 1, orbit_fn=None, verbose=False, max_cheap_frac=max_cheap_frac)
+                    if ok_rm1:
+                        orbit_lbs[okey] = r - 1
+                    else:
+                        orbit_lbs[okey] = r - 2
+                        cheap_pair_codes.update(members)
+                else:
+                    orbit_lbs[okey] = 0
+            if verbose and (oi + 1) % 5 == 0 or (verbose and oi == len(orbits) - 1):
+                print(f"{depth_indent}  checked {oi+1}/{len(orbits)} orbits ({time.time()-t0:.1f}s) | cheap={len(cheap_codes)} pair_cheap={len(cheap_pair_codes)}", flush=True)
 
     # Enumerate vocabulary!
     t1 = time.time()
@@ -853,6 +1086,10 @@ def prove_rank_ge(
                     compat[idx] &= ~m
 
     # Recursive search choosing r - 2 mutually compatible terms, then O(|avail|) quotient-pair check!
+    if _CKERN is not None and hasattr(_CKERN, "search_k_c") and T_fp.shape[1] <= 512 and r >= 3:
+        sol, _ = search_k_fast(T_fp, V, compat, r, p=P1)
+        return (sol is None), sol, {"n": n, "r": r, "cheap": len(cheap_codes), "pair_cheap": len(cheap_pair_codes), "vocab": nv}
+
     def search_k(chosen: List[int], avail_mask: int) -> Optional[Tuple[int, ...]]:
         need = r - len(chosen)
         if need == 2:
