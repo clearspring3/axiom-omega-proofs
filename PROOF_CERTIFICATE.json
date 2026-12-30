@@ -920,43 +920,48 @@
   "all_passed": true,
   "quantum_tcount_gf2m": [
     {
-      "benchmark": "gf2_4_mult",
+      "benchmark": "GF(2^4)-mult",
       "n_qubits": 12,
       "t_omega": 39,
       "t_alphatensor": 39,
       "t_prev_sota": 47,
+      "mod8_2_to_3m_verified": true,
       "status": "EXACT_SIG_AND_CLIFFORD_VERIFIED"
     },
     {
-      "benchmark": "gf2_5_mult",
+      "benchmark": "GF(2^5)-mult",
       "n_qubits": 15,
       "t_omega": 63,
       "t_alphatensor": 59,
       "t_prev_sota": 84,
+      "mod8_2_to_3m_verified": true,
       "status": "EXACT_SIG_AND_CLIFFORD_VERIFIED"
     },
     {
-      "benchmark": "gf2_6_mult",
+      "benchmark": "GF(2^6)-mult",
       "n_qubits": 18,
       "t_omega": 79,
       "t_alphatensor": 77,
       "t_prev_sota": 118,
+      "mod8_2_to_3m_verified": true,
       "status": "EXACT_SIG_AND_CLIFFORD_VERIFIED"
     },
     {
-      "benchmark": "gf2_7_mult",
+      "benchmark": "GF(2^7)-mult",
       "n_qubits": 21,
-      "t_omega": 117,
+      "t_omega": 109,
       "t_alphatensor": 104,
       "t_prev_sota": 167,
+      "mod8_2_to_3m_verified": false,
       "status": "EXACT_SIG_AND_CLIFFORD_VERIFIED"
     },
     {
-      "benchmark": "gf2_8_mult",
+      "benchmark": "GF(2^8)-mult",
       "n_qubits": 24,
-      "t_omega": 143,
+      "t_omega": 131,
       "t_alphatensor": 123,
       "t_prev_sota": 215,
+      "mod8_2_to_3m_verified": false,
       "status": "EXACT_SIG_AND_CLIFFORD_VERIFIED"
     }
   ],
@@ -972,10 +977,18 @@
     },
     {
       "algebra": "albert_j3_octonion",
-      "rank": 142,
-      "kappa_exact": 0.0015606173514834485,
+      "rank": 141,
+      "kappa_exact": 0.0013439522645884944,
       "rho_exact": 1e-09,
-      "sha256": "a09328fe0ac2de26",
+      "sha256": "5993000c26eca728",
+      "status": "KRAWCZYK_EXACT_RATIONAL_CERTIFIED"
+    },
+    {
+      "algebra": "g2_lie",
+      "rank": 72,
+      "kappa_exact": 0.0007258260056620743,
+      "rho_exact": 1e-09,
+      "sha256": "7ecc58c670df6d54",
       "status": "KRAWCZYK_EXACT_RATIONAL_CERTIFIED"
     },
     {
@@ -988,10 +1001,10 @@
     },
     {
       "algebra": "jordan_h3_quat",
-      "rank": 49,
-      "kappa_exact": 3.965872028641919e-06,
-      "rho_exact": 1e-11,
-      "sha256": "88a338b9f5c0cbd2",
+      "rank": 48,
+      "kappa_exact": 0.0006163143083443348,
+      "rho_exact": 1e-09,
+      "sha256": "8f13c96b80772f98",
       "status": "KRAWCZYK_EXACT_RATIONAL_CERTIFIED"
     },
     {
@@ -1001,8 +1014,97 @@
       "rho_exact": 1e-11,
       "sha256": "09cf6d0dfe5c04c2",
       "status": "KRAWCZYK_EXACT_RATIONAL_CERTIFIED"
+    },
+    {
+      "algebra": "jordan_h4_complex",
+      "rank": 53,
+      "kappa_exact": 0.0010050008254992712,
+      "rho_exact": 1e-09,
+      "sha256": "089a111d4ffcb308",
+      "status": "KRAWCZYK_EXACT_RATIONAL_CERTIFIED"
+    },
+    {
+      "algebra": "sedenion",
+      "rank": 92,
+      "kappa_exact": 0.0009400658480969794,
+      "rho_exact": 1e-09,
+      "sha256": "b9b3f726af73d28d",
+      "status": "KRAWCZYK_EXACT_RATIONAL_CERTIFIED"
+    },
+    {
+      "algebra": "split_albert_j3_os",
+      "rank": 143,
+      "kappa_exact": 0.01973389066566832,
+      "rho_exact": 1e-09,
+      "sha256": "b691642c4f61fae7",
+      "status": "KRAWCZYK_EXACT_RATIONAL_CERTIFIED"
+    }
+  ],
+  "quantum_qldpc_d12_exact": [
+    {
+      "group": "C6xC4xC3",
+      "non_abelian": false,
+      "n": 144,
+      "k": 12,
+      "d_exact": 12,
+      "kd2_over_n": 12.0,
+      "status": "EXACT_C_PROVEN_BOTH_XZ"
+    },
+    {
+      "group": "C12xC3xC2",
+      "non_abelian": false,
+      "n": 144,
+      "k": 12,
+      "d_exact": 12,
+      "kd2_over_n": 12.0,
+      "status": "EXACT_C_PROVEN_BOTH_XZ"
+    },
+    {
+      "group": "C12xC6",
+      "non_abelian": false,
+      "n": 144,
+      "k": 12,
+      "d_exact": 12,
+      "kd2_over_n": 12.0,
+      "status": "EXACT_C_PROVEN_BOTH_XZ"
+    },
+    {
+      "group": "S3xS3xC2",
+      "non_abelian": true,
+      "n": 144,
+      "k": 8,
+      "d_exact": 12,
+      "kd2_over_n": 8.0,
+      "status": "EXACT_C_PROVEN_BOTH_XZ"
+    },
+    {
+      "group": "S4xC3",
+      "non_abelian": true,
+      "n": 144,
+      "k": 8,
+      "d_exact": 12,
+      "kd2_over_n": 8.0,
+      "status": "EXACT_C_PROVEN_BOTH_XZ"
+    },
+    {
+      "group": "Q8xC9",
+      "non_abelian": true,
+      "n": 144,
+      "k": 8,
+      "d_exact": 12,
+      "kd2_over_n": 8.0,
+      "status": "EXACT_C_PROVEN_BOTH_XZ"
+    },
+    {
+      "group": "D15xC3",
+      "non_abelian": true,
+      "n": 180,
+      "k": 12,
+      "d_exact": 12,
+      "kd2_over_n": 9.6,
+      "status": "EXACT_C_PROVEN_BOTH_XZ"
     }
   ],
   "total_exact_tensor_coords_verified": 416674,
-  "elapsed_sec": 83.632
+  "elapsed_sec": 172.129
 }

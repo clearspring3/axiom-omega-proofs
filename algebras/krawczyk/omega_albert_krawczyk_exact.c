@@ -17,6 +17,10 @@
  * Usage:   omega_albert_krawczyk_exact.exe <binary_input.bin>
  * ========================================================================== */
 
+#ifdef _WIN32
+#define WIN32_LEAN_AND_MEAN
+#include <windows.h>
+#endif
 #include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -37,6 +41,9 @@ static double u128_to_double(u128 x) {
 }
 
 int main(int argc, char **argv) {
+#ifdef _WIN32
+    SetPriorityClass(GetCurrentProcess(), BELOW_NORMAL_PRIORITY_CLASS);
+#endif
     if (argc < 2) {
         fprintf(stderr, "Usage: %s <input.bin>\n", argv[0]);
         return 1;

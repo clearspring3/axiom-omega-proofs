@@ -1,0 +1,337 @@
+[
+  {
+    "group": "C6xC4xC3",
+    "group_type": "prod_cyc",
+    "group_args": [
+      6,
+      4,
+      3
+    ],
+    "non_abelian": false,
+    "n": 144,
+    "k": 12,
+    "d_exact": 12,
+    "kd2_over_n": 12.0,
+    "a_el": [
+      0,
+      22,
+      29
+    ],
+    "b_el": [
+      0,
+      17,
+      28
+    ],
+    "center_reps": 2,
+    "x_proof": {
+      "status": "PROVEN_UNSAT",
+      "bound": "d_X >= 12",
+      "time_sec": 0.024,
+      "log": "EXACT_PROVEN_UNSAT n=144 k=12 d>=12 reps=2 nodes=14422 time=0.005s"
+    },
+    "z_proof": {
+      "status": "PROVEN_UNSAT",
+      "bound": "d_Z >= 12",
+      "time_sec": 0.02,
+      "log": "EXACT_PROVEN_UNSAT n=144 k=12 d>=12 reps=2 nodes=14973 time=0.007s"
+    },
+    "witness_check": {
+      "status": "WITNESS_FOUND",
+      "wt": 12,
+      "support": [
+        0,
+        3,
+        6,
+        9,
+        14,
+        20,
+        25,
+        31,
+        53,
+        59,
+        61,
+        67
+      ],
+      "time_sec": 0.016,
+      "log": "EXACT_WITNESS n=144 k=12 W<=12 FOUND_WT=12 nodes=562 time=0.003s support=[0,3,6,9,14,20,25,31,53,59,61,67]"
+    }
+  },
+  {
+    "group": "C12xC3xC2",
+    "group_type": "prod_cyc",
+    "group_args": [
+      12,
+      3,
+      2
+    ],
+    "non_abelian": false,
+    "n": 144,
+    "k": 12,
+    "d_exact": 12,
+    "kd2_over_n": 12.0,
+    "a_el": [
+      0,
+      10,
+      15
+    ],
+    "b_el": [
+      0,
+      3,
+      59
+    ],
+    "center_reps": 2,
+    "x_proof": {
+      "status": "PROVEN_UNSAT",
+      "bound": "d_X >= 12",
+      "time_sec": 0.017,
+      "log": "EXACT_PROVEN_UNSAT n=144 k=12 d>=12 reps=2 nodes=16041 time=0.004s"
+    },
+    "z_proof": {
+      "status": "PROVEN_UNSAT",
+      "bound": "d_Z >= 12",
+      "time_sec": 0.023,
+      "log": "EXACT_PROVEN_UNSAT n=144 k=12 d>=12 reps=2 nodes=14486 time=0.010s"
+    },
+    "witness_check": {
+      "status": "WITNESS_FOUND",
+      "wt": 12,
+      "support": [
+        0,
+        5,
+        22,
+        37,
+        38,
+        56,
+        113,
+        117,
+        120,
+        121,
+        131,
+        134
+      ],
+      "time_sec": 0.017,
+      "log": "EXACT_WITNESS n=144 k=12 W<=12 FOUND_WT=12 nodes=662 time=0.001s support=[0,5,22,37,38,56,113,117,120,121,131,134]"
+    }
+  },
+  {
+    "group": "C12xC6",
+    "group_type": "prod_cyc",
+    "group_args": [
+      12,
+      6
+    ],
+    "non_abelian": false,
+    "n": 144,
+    "k": 12,
+    "d_exact": 12,
+    "kd2_over_n": 12.0,
+    "a_el": [
+      0,
+      7,
+      17
+    ],
+    "b_el": [
+      0,
+      58,
+      59
+    ],
+    "center_reps": 2,
+    "x_proof": {
+      "status": "PROVEN_UNSAT",
+      "bound": "d_X >= 12",
+      "time_sec": 0.016,
+      "log": "EXACT_PROVEN_UNSAT n=144 k=12 d>=12 reps=2 nodes=12428 time=0.004s"
+    },
+    "z_proof": {
+      "status": "PROVEN_UNSAT",
+      "bound": "d_Z >= 12",
+      "time_sec": 0.017,
+      "log": "EXACT_PROVEN_UNSAT n=144 k=12 d>=12 reps=2 nodes=14466 time=0.004s"
+    },
+    "witness_check": {
+      "status": "WITNESS_FOUND",
+      "wt": 12,
+      "support": [
+        0,
+        4,
+        5,
+        18,
+        19,
+        38,
+        110,
+        117,
+        121,
+        124,
+        128,
+        132
+      ],
+      "time_sec": 0.016,
+      "log": "EXACT_WITNESS n=144 k=12 W<=12 FOUND_WT=12 nodes=451 time=0.001s support=[0,4,5,18,19,38,110,117,121,124,128,132]"
+    }
+  },
+  {
+    "group": "S3xS3xC2",
+    "group_type": "s3_x_s3",
+    "group_args": [
+      2
+    ],
+    "non_abelian": true,
+    "n": 144,
+    "k": 8,
+    "d_exact": 12,
+    "kd2_over_n": 8.0,
+    "a_el": [
+      0,
+      20,
+      31
+    ],
+    "b_el": [
+      0,
+      26,
+      38
+    ],
+    "center_reps": 72,
+    "x_proof": {
+      "status": "PROVEN_UNSAT",
+      "bound": "d_X >= 12",
+      "time_sec": 0.035,
+      "log": "EXACT_PROVEN_UNSAT n=144 k=8 d>=12 reps=72 nodes=110112 time=0.015s"
+    },
+    "z_proof": {
+      "status": "PROVEN_UNSAT",
+      "bound": "d_Z >= 12",
+      "time_sec": 0.046,
+      "log": "EXACT_PROVEN_UNSAT n=144 k=8 d>=12 reps=72 nodes=81894 time=0.018s"
+    },
+    "witness_check": {
+      "status": "WITNESS_FOUND",
+      "wt": 12,
+      "support": [
+        0,
+        2,
+        4,
+        12,
+        14,
+        16,
+        48,
+        50,
+        52,
+        60,
+        62,
+        64
+      ],
+      "time_sec": 0.021,
+      "log": "EXACT_WITNESS n=144 k=8 W<=12 FOUND_WT=12 nodes=180 time=0.001s support=[0,2,4,12,14,16,48,50,52,60,62,64]"
+    }
+  },
+  {
+    "group": "S4xC3",
+    "group_type": "s4_x_c",
+    "group_args": [
+      3
+    ],
+    "non_abelian": true,
+    "n": 144,
+    "k": 8,
+    "d_exact": 12,
+    "kd2_over_n": 8.0,
+    "a_el": [
+      0,
+      4,
+      53
+    ],
+    "b_el": [
+      0,
+      26,
+      49
+    ],
+    "center_reps": 48,
+    "x_proof": {
+      "status": "PROVEN_UNSAT",
+      "bound": "d_X >= 12",
+      "time_sec": 0.023,
+      "log": "EXACT_PROVEN_UNSAT n=144 k=8 d>=12 reps=48 nodes=71799 time=0.008s"
+    },
+    "z_proof": {
+      "status": "PROVEN_UNSAT",
+      "bound": "d_Z >= 12",
+      "time_sec": 0.032,
+      "log": "EXACT_PROVEN_UNSAT n=144 k=8 d>=12 reps=48 nodes=71775 time=0.011s"
+    },
+    "witness_check": {
+      "status": "WITNESS_FOUND",
+      "wt": 12,
+      "support": [
+        0,
+        11,
+        37,
+        46,
+        57,
+        64,
+        98,
+        100,
+        102,
+        105,
+        109,
+        113
+      ],
+      "time_sec": 0.018,
+      "log": "EXACT_WITNESS n=144 k=8 W<=12 FOUND_WT=12 nodes=4466 time=0.000s support=[0,11,37,46,57,64,98,100,102,105,109,113]"
+    }
+  },
+  {
+    "group": "Q8xC9",
+    "group_type": "q8_x_c",
+    "group_args": [
+      9
+    ],
+    "non_abelian": true,
+    "n": 144,
+    "k": 8,
+    "d_exact": 12,
+    "kd2_over_n": 8.0,
+    "a_el": [
+      0,
+      25,
+      59
+    ],
+    "b_el": [
+      0,
+      22,
+      50
+    ],
+    "center_reps": 8,
+    "x_proof": {
+      "status": "PROVEN_UNSAT",
+      "bound": "d_X >= 12",
+      "time_sec": 0.051,
+      "log": "EXACT_PROVEN_UNSAT n=144 k=8 d>=12 reps=8 nodes=19526 time=0.032s"
+    },
+    "z_proof": {
+      "status": "PROVEN_UNSAT",
+      "bound": "d_Z >= 12",
+      "time_sec": 0.019,
+      "log": "EXACT_PROVEN_UNSAT n=144 k=8 d>=12 reps=8 nodes=19527 time=0.002s"
+    },
+    "witness_check": {
+      "status": "WITNESS_FOUND",
+      "wt": 12,
+      "support": [
+        0,
+        17,
+        22,
+        30,
+        32,
+        62,
+        63,
+        78,
+        99,
+        107,
+        111,
+        112
+      ],
+      "time_sec": 0.012,
+      "log": "EXACT_WITNESS n=144 k=8 W<=12 FOUND_WT=12 nodes=220 time=0.000s support=[0,17,22,30,32,62,63,78,99,107,111,112]"
+    }
+  }
+]

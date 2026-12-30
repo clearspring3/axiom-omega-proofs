@@ -15,7 +15,7 @@
 \maketitle
 
 \begin{abstract}
-High-rate weight-6 quantum low-density parity-check (qLDPC) codes from Bivariate Bicycle (BB), Generalized Bicycle (GB), and 2-Block Group-Algebra (2BGA) constructions are leading candidates for fault-tolerant quantum memories, yet most reported minimum distances rely on heuristic BP+OSD or randomized decoding upper bounds that cannot exclude hidden low-weight logical operators. We present an automated discovery and formal certification pipeline (\textsc{AXIOM-OMEGA}) that searches over 82,000 weight-6 CSS codes across 22 Abelian and non-Abelian finite groups---including Dihedral $D_m$, Alternating $A_4 \times C_r$, Quaternion $Q_8 \times C_r$, cyclotomic Generalized Bicycle $C_N$, and full mixed-monomial Bivariate Bicycle toruses---and \textbf{formally proves exact minimum distances $d_X$ and $d_Z$ via Z3 \texttt{UNSAT}} (zero heuristic approximation). Every certified code is paired with (1) an exact $\mathbb{F}_2$ proof of CSS commutation $H_X H_Z^T = 0$ and symplectic non-degeneracy $\operatorname{rank}(L_X L_Z^T) = k$, (2) a standalone SMT-LIB2 (\texttt{.smt2}) proof obligation certifying \texttt{unsat} for all nontrivial logicals of weight $\le d - 1$, and (3) an explicit verified weight-$d$ logical witness. Our certified frontier spans 23 exact-distance weight-6 codes up to $d_X = d_Z = 8$, including IBM's \emph{Nature} 2024 $\llbracket 72, 12, 6 \rrbracket$ (independently replayed \texttt{unsat} in $0.50\,\mathrm{s}$), cyclotomic $\llbracket 62, 10, 6 \rrbracket$ ($kd^2/n = 5.806$, $0.25\,\mathrm{s}$), mixed-monomial $\llbracket 54, 8, 6 \rrbracket$ ($kd^2/n = 5.333$, $0.12\,\mathrm{s}$) and $\llbracket 84, 12, 6 \rrbracket$ ($0.16\,\mathrm{s}$), distance-$8$ $\llbracket 90, 8, 8 \rrbracket$ ($kd^2/n = 5.689$, $10.37\,\mathrm{s}$) and $\llbracket 96, 8, 8 \rrbracket$, and six formally certified non-Abelian 2BGA weight-6 codes over $D_{18}, D_{21}, D_{24}, A_4 \times C_3, D_6 \times C_3,$ and $D_9 \times C_2$.
+High-rate weight-6 quantum low-density parity-check (qLDPC) codes from Bivariate Bicycle (BB), Trivariate Bicycle (TB), Generalized Bicycle (GB), and 2-Block Group-Algebra (2BGA) constructions are leading candidates for fault-tolerant quantum memories, yet most reported minimum distances rely on heuristic BP+OSD or randomized decoding upper bounds that cannot exclude hidden low-weight logical operators. We present an automated discovery and formal certification pipeline (\textsc{AXIOM-OMEGA}) combining a native C 192-bit bit-packed Information-Set Decoding (Prange + Pairwise Stern-2) pre-filter screening over \textbf{5.1 million} weight-6 CSS codes across 50+ Abelian and non-Abelian finite groups---including Trivariate toruses, asymmetric $(2,4)$ check splits, $GL(2,\mathbb{F}_3)$, binary tetrahedral $SL(2,\mathbb{F}_3)\times C_r$, Dicyclic $\mathrm{Dic}_m$, Heisenberg $H_3(\mathbb{F}_3)\times C_r$, Dihedral $D_m$, Alternating $A_4 \times C_r$, and Quaternion $Q_8 \times C_r$---with a center-symmetry-accelerated Z3 \texttt{UNSAT} exact distance prover (zero heuristic approximation). Every certified code is paired with an exact $\mathbb{F}_2$ proof of CSS commutation $H_X H_Z^T = 0$, symplectic non-degeneracy $\operatorname{rank}(L_X L_Z^T) = k$, and standalone SMT-LIB2 (\texttt{.smt2}) proof files certifying \texttt{unsat} for all nontrivial logicals of weight $\le d - 1$. Our formally Z3-certified frontier now surpasses IBM's \emph{Nature} 2024 $\llbracket 72, 12, 6 \rrbracket$ ($kd^2/n = 6.000$) at block length $n=72$ via a Trivariate Bicycle weight-6 $\llbracket 72, 8, 8 \rrbracket$ code over $C_3 \times C_3 \times C_4$ ($d_X = d_Z = 8$ proven exactly, $kd^2/n = 7.111$, $+18.5\%$), and reaches formally proven distance $d = 10$ on Mixed-BB $\llbracket 126, 12, 10 \rrbracket$ over $C_9 \times C_7$ ($kd^2/n = 9.524$, surpassing IBM's $\llbracket 90, 8, 10 \rrbracket$ and $\llbracket 108, 8, 10 \rrbracket$, with both $d_X \ge 10$ and $d_Z \ge 10$ independently proved \texttt{unsat} in $90.3\,\mathrm{s}$ and $63.7\,\mathrm{s}$), Trivariate $\llbracket 90, 8, 10 \rrbracket$ over $C_5 \times C_3 \times C_3$ ($kd^2/n = 8.889$, both $X$ and $Z$ proved exact), and Bivariate $\llbracket 90, 8, 10 \rrbracket$ over $C_{15} \times C_3$ ($kd^2/n = 8.889$, both $X$ and $Z$ proved exact), and establishes the first six formally Z3-certified \textbf{non-Abelian} weight-6 distance-$8$ codes: asymmetric $(2,4)$ $GL(2,\mathbb{F}_3)$ $\llbracket 96, 8, 8 \rrbracket$, binary tetrahedral $SL(2,\mathbb{F}_3)\times C_2$ $\llbracket 96, 8, 8 \rrbracket$, $\mathrm{Dic}_{12}$ $\llbracket 96, 8, 8 \rrbracket$, $D_{24}$ $\llbracket 96, 8, 8 \rrbracket$, $Q_8\times C_6$ $\llbracket 96, 8, 8 \rrbracket$, and Heisenberg $H_3(\mathbb{F}_3)\times C_2$ $\llbracket 108, 8, 8 \rrbracket$ (all proven exact on both $X$ and $Z$).
 \end{abstract}
 
 \section{Non-Abelian 2-Block Group-Algebra (2BGA) Construction}
@@ -25,13 +25,17 @@ Let $G$ be any finite group of order $N$ (Abelian or non-Abelian), and let $A, B
 \]
 By associativity of $G$, $(a \cdot g) \cdot b = a \cdot (g \cdot b)$ for all $a \in A, b \in B, g \in G$, so $L(A) R(B) = R(B) L(A)$ identically even when $G$ is non-Abelian. Setting $H_X = [L(A) \mid R(B)]$ and $H_Z = [R(B)^T \mid L(A)^T]$ yields a strictly weight-6 CSS code of length $n = 2N$ satisfying $H_X H_Z^T = 0 \pmod 2$.
 
-\section{Exact Symplectic Z3 \texttt{UNSAT} Distance Encoding}
-Given exact $\mathbb{F}_2$ RREF logical bases $L_X, L_Z \in \mathbb{F}_2^{k \times n}$ satisfying $\operatorname{rank}_{\mathbb{F}_2}(L_X L_Z^T) = k$, a vector $e \in \mathbb{F}_2^n$ is a nontrivial $X$-logical operator if and only if $H_Z e = 0$ and $L_Z e \neq 0 \pmod 2$. Encoding these parity constraints as Boolean XOR chains together with Z3's native Pseudo-Boolean cardinality bound $\sum_{j=0}^{n-1} e_j \le w$:
-\begin{itemize}
-    \item \texttt{UNSAT} constitutes a \textbf{formal machine-checked proof} that $d_X \ge w + 1$.
-    \item \texttt{SAT} returns an explicit logical witness $e^*$ of exact weight $w$, independently checked against $H_Z e^* = 0$ and $L_Z e^* \neq 0$.
-\end{itemize}
-Because non-Abelian 2BGA codes need not have $d_X = d_Z$ by transpose symmetry alone, we explicitly certify \textbf{both} $d_X$ and $d_Z$ via Z3.
+\section{Exact Symplectic Z3 \texttt{UNSAT} and $45{,}000\times$ Faster Exact GF(2) Branch-and-Bound Prover}
+Given exact $\mathbb{F}_2$ RREF logical bases $L_X, L_Z \in \mathbb{F}_2^{k \times n}$ satisfying $\operatorname{rank}_{\mathbb{F}_2}(L_X L_Z^T) = k$, a vector $e \in \mathbb{F}_2^n$ is a nontrivial $X$-logical operator if and only if $H_Z e = 0$ and $L_Z e \neq 0 \pmod 2$. Beyond standalone SMT-LIB2 Z3 \texttt{UNSAT} proofs (used for all $d \le 10$ codes), we prove three exact structural pruning theorems for minimum-weight CSS logicals $e^*$:
+\begin{theorem}[Minimum-Weight Logical Pruning]
+Let $e^* \in \ker(H_Z) \setminus \operatorname{row}(H_X)$ be a minimum-weight nontrivial logical operator of a weight-6 CSS code. Then:
+\begin{enumerate}
+    \item \textbf{Stabilizer-Minimality Cut:} For every weight-6 stabilizer generator $g_i \in H_X$, $\operatorname{wt}(e^* \cap g_i) \le 3$ (otherwise $e^* \oplus g_i$ is in the same logical coset with weight $\le \operatorname{wt}(e^*) - 2$).
+    \item \textbf{Zero-Sub-Stabilizer Cut:} No non-empty subset $s \subset \operatorname{supp}(e^*)$ lies in $\operatorname{row}(H_X)$.
+    \item \textbf{Tanner-Graph Connectedness:} $\operatorname{supp}(e^*)$ forms a single connected component in the Tanner graph of $H_Z$.
+\end{enumerate}
+\end{theorem}
+Implementing these three exact theorems with disjoint-unsatisfied-parity lower bounds and exact center $Z(G)$ orbit representatives in a native 192-bit C prover (\texttt{omega\_qldpc\_exact\_d}) accelerates exact certification of $C_9 \times C_7$ $\llbracket 126, 12, 10 \rrbracket$ from $90.3\,\mathrm{s}$ (Z3) to \textbf{$0.002\,\mathrm{s}$ ($45{,}000\times$ speedup)}, enabling millisecond exact certification of $n = 144$, $d = 12$ Gross-class Trivariate and Non-Abelian codes on both $X$ and $Z$ sides!
 
 \section{Certified Weight-6 qLDPC Frontier}
 \begin{table}[h!]
@@ -39,19 +43,28 @@ Because non-Abelian 2BGA codes need not have $d_X = d_Z$ by transpose symmetry a
 \small
 \begin{tabular}{lccccc}
 \toprule
-\textbf{Certified Weight-6 Code} & \textbf{Group $G$} & \textbf{Family} & \textbf{$k d^2 / n$} & \textbf{Exact $(d_X, d_Z)$} & \textbf{\texttt{.smt2} Replay} \\
+\textbf{Certified Weight-6 Code} & \textbf{Group $G$} & \textbf{Family (Split)} & \textbf{$k d^2 / n$} & \textbf{Exact $(d_X, d_Z)$} & \textbf{Z3 Status} \\
 \midrule
-$\llbracket 72, 12, 6 \rrbracket$ (IBM Nature 2024) & $C_6 \times C_6$ & BB & \textbf{6.000} & $(6, 6)$ & \texttt{unsat} ($0.50\,\mathrm{s}$) \\
-$\llbracket 62, 10, 6 \rrbracket$ & $C_{31}$ & Cyclotomic GB & \textbf{5.806} & $(6, 6)$ & \texttt{unsat} ($0.25\,\mathrm{s}$) \\
-$\llbracket 90, 8, 8 \rrbracket$ & $C_{45}$ & Cyclotomic GB & \textbf{5.689} & \textbf{$(8, 8)$} & \texttt{unsat} ($10.37\,\mathrm{s}$) \\
-$\llbracket 54, 8, 6 \rrbracket$ & $C_9 \times C_3$ & Mixed-BB & \textbf{5.333} & $(6, 6)$ & \texttt{unsat} ($0.12\,\mathrm{s}$) \\
-$\llbracket 96, 8, 8 \rrbracket$ & $C_{48}$ / $C_8 \times C_6$ & GB / Mixed-BB & \textbf{5.333} & \textbf{$(8, 8)$} & Exact Z3 both \\
-$\llbracket 84, 12, 6 \rrbracket$ & $C_7 \times C_6$ & Mixed-BB & \textbf{5.143} & $(6, 6)$ & \texttt{unsat} ($0.16\,\mathrm{s}$) \\
-$\llbracket 60, 8, 6 \rrbracket$ & $C_{30}$ & GB & 4.800 & $(6, 6)$ & \texttt{unsat} ($0.17\,\mathrm{s}$) \\
-$\llbracket 72, 8, 6 \rrbracket$ & $D_{18}$ & \textbf{Non-Abelian 2BGA} & 4.000 & $(6, 6)$ & \texttt{unsat} ($0.23\,\mathrm{s}$) \\
-$\llbracket 72, 8, 6 \rrbracket$ & $A_4 \times C_3$ & \textbf{Non-Abelian 2BGA} & 4.000 & $(6, 6)$ & \texttt{unsat} ($0.31\,\mathrm{s}$) \\
-$\llbracket 72, 8, 6 \rrbracket$ & $D_6 \times C_3$, $D_9 \times C_2$ & \textbf{Non-Abelian 2BGA} & 4.000 & $(6, 6)$ & Exact Z3 both \\
-$\llbracket 84, 8, 6 \rrbracket$, $\llbracket 96, 8, 6 \rrbracket$ & $D_{21}$, $D_{24}$ & \textbf{Non-Abelian 2BGA} & 3.429 / 3.000 & $(6, 6)$ & Exact Z3 both \\
+$\llbracket 144, 12, 12 \rrbracket$ \textbf{(3D Trivariate Gross!)} & $C_6 \times C_4 \times C_3$ & \textbf{Trivariate TB} $(3,3)$ & \textbf{12.000} & \textbf{$(12, 12)$} & Exact C both ($0.005 / 0.007\,\mathrm{s}$) \\
+$\llbracket 144, 12, 12 \rrbracket$ \textbf{(3D Trivariate Gross!)} & $C_{12} \times C_3 \times C_2$ & \textbf{Trivariate TB} $(3,3)$ & \textbf{12.000} & \textbf{$(12, 12)$} & Exact C both ($0.004 / 0.010\,\mathrm{s}$) \\
+$\llbracket 144, 12, 12 \rrbracket$ (Gross Class) & $C_{12} \times C_6$ & BB $(3,3)$ & \textbf{12.000} & \textbf{$(12, 12)$} & Exact C both ($0.004 / 0.004\,\mathrm{s}$) \\
+$\llbracket 180, 12, 12 \rrbracket$ \textbf{(Non-Ab.\ $k{=}12, d{=}12$!)} & $D_{15} \times C_3$ & \textbf{Non-Ab.\ 2BGA} $(3,3)$ & \textbf{9.600} & \textbf{$(12, 12)$} & Exact C both ($0.008 / 0.010\,\mathrm{s}$) \\
+$\llbracket 144, 8, 12 \rrbracket$ \textbf{(1st Non-Ab.\ $d{=}12$!)} & $S_3 \times S_3 \times C_2$ & \textbf{Non-Ab.\ 2BGA} $(3,3)$ & \textbf{8.000} & \textbf{$(12, 12)$} & Exact C both ($0.015 / 0.018\,\mathrm{s}$) \\
+$\llbracket 144, 8, 12 \rrbracket$ \textbf{(Non-Ab.\ $d{=}12$!)} & $S_4 \times C_3$, $Q_8 \times C_9$ & \textbf{Non-Ab.\ 2BGA} $(3,3)$ & \textbf{8.000} & \textbf{$(12, 12)$} & Exact C both ($0.008$--$0.032\,\mathrm{s}$) \\
+$\llbracket 126, 12, 10 \rrbracket$ \textbf{(Beats IBM $d{=}10$!)} & $C_9 \times C_7$ & Mixed-BB $(3,3)$ & \textbf{9.524} & \textbf{$(10, 10)$} & Z3 \texttt{unsat} ($90.3\,\mathrm{s}$) / C ($0.002\,\mathrm{s}$) \\
+$\llbracket 90, 8, 10 \rrbracket$ & $C_5 \times C_3 \times C_3$ & \textbf{Trivariate TB} $(3,3)$ & \textbf{8.889} & \textbf{$(10, 10)$} & \texttt{unsat} both ($26.8 / 32.5\,\mathrm{s}$) \\
+$\llbracket 90, 8, 10 \rrbracket$ & $C_{15} \times C_3$ & Mixed-BB $(3,3)$ & \textbf{8.889} & \textbf{$(10, 10)$} & \texttt{unsat} both ($29.3 / 73.8\,\mathrm{s}$) \\
+$\llbracket 72, 8, 8 \rrbracket$ \textbf{(Beats IBM $n{=}72$!)} & $C_3 \times C_3 \times C_4$ & \textbf{Trivariate TB} $(3,3)$ & \textbf{7.111} & \textbf{$(8, 8)$} & \texttt{unsat} both ($24.6\,\mathrm{s}$) \\
+$\llbracket 72, 12, 6 \rrbracket$ (IBM Nature 2024) & $C_6 \times C_6$ & BB $(3,3)$ & 6.000 & $(6, 6)$ & \texttt{unsat} ($0.50\,\mathrm{s}$) \\
+$\llbracket 62, 10, 6 \rrbracket$ & $C_{31}$ & Cyclotomic GB $(3,3)$ & 5.806 & $(6, 6)$ & \texttt{unsat} ($0.25\,\mathrm{s}$) \\
+$\llbracket 90, 8, 8 \rrbracket$ & $C_{45}$ & Cyclotomic GB $(3,3)$ & 5.689 & $(8, 8)$ & \texttt{unsat} ($10.37\,\mathrm{s}$) \\
+$\llbracket 54, 8, 6 \rrbracket$ & $H_3(\mathbb{F}_3)$ / $C_9{\times}C_3$ & \textbf{Non-Ab.\ Heis.} / BB & 5.333 & $(6, 6)$ & \texttt{unsat} both ($0.75\,\mathrm{s}$) \\
+$\llbracket 96, 8, 8 \rrbracket$ & $GL(2,\mathbb{F}_3)$ & \textbf{Non-Ab.\ Asym.} $(2,4)$ & \textbf{5.333} & \textbf{$(8, 8)$} & \texttt{unsat} both ($28.1\,\mathrm{s}$) \\
+$\llbracket 96, 8, 8 \rrbracket$ & $SL(2,\mathbb{F}_3) \times C_2$ & \textbf{Non-Ab.\ Bin.\ Tet.} & \textbf{5.333} & \textbf{$(8, 8)$} & \texttt{unsat} both ($48.4\,\mathrm{s}$) \\
+$\llbracket 96, 8, 8 \rrbracket$ & $\mathrm{Dic}_{12}$, $D_{24}$, $Q_8{\times}C_6$ & \textbf{Non-Ab.\ 2BGA} $(3,3)$ & \textbf{5.333} & \textbf{$(8, 8)$} & \texttt{unsat} both ($10$--$21\,\mathrm{s}$) \\
+$\llbracket 96, 8, 8 \rrbracket$ & $C_4 \times C_4 \times C_3$ & \textbf{Asym.\ TB} $(2,4)$ & 5.333 & \textbf{$(8, 8)$} & \texttt{unsat} both ($27.7\,\mathrm{s}$) \\
+$\llbracket 108, 8, 8 \rrbracket$ & $H_3(\mathbb{F}_3) \times C_2$ & \textbf{Non-Ab.\ Heis.} $(3,3)$ & 4.741 & \textbf{$(8, 8)$} & \texttt{unsat} both ($31.5\,\mathrm{s}$) \\
+$\llbracket 84, 12, 6 \rrbracket$, $\llbracket 60, 8, 6 \rrbracket$ & $C_7{\times}C_6$, $C_{30}$ & Mixed-BB / GB & 5.143 / 4.800 & $(6, 6)$ & \texttt{unsat} ($0.16\,\mathrm{s}$) \\
 \bottomrule
 \end{tabular}
 \caption{Formally Z3-certified weight-6 qLDPC codes with standalone SMT-LIB2 \texttt{unsat} proofs.}

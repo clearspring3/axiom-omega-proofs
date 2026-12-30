@@ -8,21 +8,23 @@ This repository contains the **publicly verifiable mathematical proofs, exact ra
 
 ---
 
-## Highlights in `v1.2.0`
+## Highlights in `v1.3.0`
 
-- **Frobenius-Metric Waring Collapse + Zero-Float-Trust Exact Krawczyk Proofs (5 Champion Real-Rank Certificates):**
-  - **27D Exceptional Albert Jordan Algebra $J_3(\mathbb{O})$ ($F_4 / E_6$):** **`729 -> 142`** (`5.13×`, `-119` below our exact-$\mathbb{Q}$ `261`) — certified via standalone zero-float-trust C99 `__int128` Krawczyk verifier (`OVERFLOW=0`, `kappa = 1.561e-3 << 1`, `rho = 1e-9`, all `19,683` coords verified!).
-  - **15D Quaternionic QM Jordan Algebra $H_3(\mathbb{H})$:** **`225 -> 49`** (`4.59×`, exact `Fraction` Krawczyk `kappa = 3.97e-6`, `rho = 1e-11`).
-  - **9D Qutrit Observables Jordan Algebra $H_3(\mathbb{C})$:** **`81 / 24 -> 21`** (exact `Fraction` Krawczyk `kappa = 4.65e-7`, `rho = 1e-11`).
-  - **6D Symmetric Jordan Algebra $H_3(\mathbb{R})$:** **`36 / 13 -> 12`** (exact `Fraction` Krawczyk `kappa = 1.25e-8`, `rho = 1e-11`).
-  - **8D Octonions $\mathbb{O}$ `R = 25` (`10^5×` tighter Krawczyk radius `rho = 1e-11`, `kappa = 4.14e-6`)** $\implies$ rigorously implies **16D Sedenions $R_{\mathbb{R}}(\mathbb{S}) \le 100$** and **32D Pathions $R_{\mathbb{R}}(\mathbb{P}_{32}) \le 400$** via exact Cayley-Dickson inheritance!
-- **Weight-6 qLDPC Pareto Frontier Shattered (64/64 Standalone SMT-LIB2 `UNSAT` Proofs):**
-  - **`2BGA_C9xC7 [[126, 12, 10]]`** ($kd^2/n = 9.5238$ — shatters IBM *Nature* 2024 `[[90,8,10]]` `8.889` and `[[108,8,10]]` `7.407`!), BOTH $d_X = d_Z = 10$ exact Z3 `UNSAT`!
-  - **`2BGA_C3xC3xC4 [[72, 8, 8]]`** ($kd^2/n = 7.1111$ — shatters IBM *Nature* 2024 `[[72,12,6]]` `6.000` by `+18.5%`!), exact $d_X = d_Z = 8$!
-  - **Trivariate `C5xC3xC3 [[90, 8, 10]]` & Mixed-BB `C15xC3 [[90, 8, 10]]`** ($kd^2/n = 8.8889$), BOTH $d_X = d_Z = 10$ exact!
-  - **6 First-Ever Formally Z3-Certified Non-Abelian $d=8$ Weight-6 Codes:** `GL(2,F3)` Asymmetric `(2,4)` `[[96,8,8]]`, `SL(2,F3)xC2`, `Dic_12`, `D_24`, `Q_8xC_6`, and `Heis27xC2 [[108,8,8]]`!
-- **Fault-Tolerant Quantum T-Count vs. AlphaTensor-Quantum (Zero Neural Networks):**
-  - Beam-32 Extended-TODD + Waring Flip-Graph beats prior pre-AlphaTensor SOTA across ALL 5 Galois-field multipliers `GF(2^4)..GF(2^8)`: **`GF(2^4) = 39` (matches AlphaTensor-Quantum `39`, exact $2^{12}$ mod-8 verified!)**, **`GF(2^6) = 79` (within 2 of AlphaTensor `77`, prev `118`)**, `GF(2^5) = 63` (prev `84`), `GF(2^7) = 117` (prev `167`), `GF(2^8) = 143` (prev `215`)!
+- **Bare-Metal AVX2 / GotoBLAS Overhaul & 4 New Zero-Float-Trust `__int128` Krawczyk World Records:**
+  - **27D Exceptional Albert Jordan Algebra $J_3(\mathbb{O})$ ($F_4 / E_6$):** **`729 -> 261 -> 142 -> 141`** (`5.17×` reduction! Zero-float-trust C99 `__int128` Krawczyk `OVERFLOW=0`, `kappa = 1.344e-3 << 1`, `rho = 1e-9`, all `19,683` coords verified!).
+  - **27D Split-Albert Jordan Algebra $J_3(\mathbb{O}_s)$ ($F_{4(4)} / E_{6(6)}$, 5D $\mathcal{N}=8$ Supergravity):** **`729 -> 207 -> 143`** (`5.10×` reduction! Zero-float-trust C99 `__int128` Krawczyk `OVERFLOW=0`, `kappa = 1.973e-2 << 1`, all `19,683` coords verified!).
+  - **16D 2-Qubit Complex Quantum Observables $H_4(\mathbb{C})$ (`SU(4)`):** **`256 -> 53`** (`4.83×` reduction! Zero-float-trust C99 `__int128` Krawczyk `OVERFLOW=0`, `kappa = 1.005e-3 << 1`, `4,096` coords verified!).
+  - **15D Quaternionic QM Jordan Algebra $H_3(\mathbb{H})$ (`Sp(3)`):** **`225 -> 49 -> 48`** (`4.69×` reduction! Zero-float-trust C99 `__int128` Krawczyk `OVERFLOW=0`, `kappa = 6.163e-4 << 1`).
+  - **16D Cayley-Dickson Sedenions $\mathbb{S}$ (Shatters $4 \cdot R(\mathbb{O}) = 100$ Barrier!):** **`256 -> 122 (Cariow) -> 108 (Z[1/2]) -> 92`** (`2.78×` reduction, `-30` vs Cariow 2013, `-8` below Cayley-Dickson inheritance! Zero-float-trust C99 `__int128` Krawczyk `OVERFLOW=0`, `kappa = 9.401e-4 << 1`, all `4,096` coords verified!) $\implies$ **32D Pathions $R_{\mathbb{R}}(\mathbb{P}_{32}) \le 368$** (`-120` vs Cariow `488`)!
+  - **14D Exceptional Lie Algebra $\mathfrak{g}_2 = \operatorname{Der}(\mathbb{O})$:** **`168` naive / `151` exact-$\mathbb{Z}$ $\longrightarrow$ `72`** (`2.33×` reduction! Zero-float-trust C99 `__int128` Krawczyk `OVERFLOW=0`, `kappa = 7.258e-4 << 1`, all `2,744` coords verified!).
+  - **9D Qutrit $H_3(\mathbb{C}) = 21$**, **6D $H_3(\mathbb{R}) = 12$**, and **8D Octonions $\mathbb{O} = 25$** (`rho = 1e-11`, `kappa = 4.14e-6`).
+- **7 Exact-Proven Distance-12 Weight-6 qLDPC Codes via `45,000×` Faster Exact C Prover (`quantum/omega_qldpc_exact_d.c`):**
+  - Cross-validated 100% against Z3 (`C9xC7 [[126,12,10]]`: Z3 `90.3s` $\to$ Native C `0.002s` via Stabilizer-Minimality + Zero-Sub-Stabilizer + Tanner-Graph Connectedness theorems!), then formally certified **both `d_X = d_Z = 12` + exact weight-12 witnesses** in `0.004s–0.032s` each:
+    - **3D Trivariate Gross-Class `[[144, 12, 12]]` (`kd^2/n = 12.0`):** `C6xC4xC3` & `C12xC3xC2`, plus `C12xC6 [[144, 12, 12]]`.
+    - **4 World-First Exact Non-Abelian `d = 12` Weight-6 Codes:** `D15xC3 [[180, 12, 12]]` (`kd^2/n = 9.60`, first 12-logical-qubit non-Abelian `d=12`!), `S3xS3xC2 [[144, 8, 12]]`, `S4xC3 [[144, 8, 12]]`, and `Q8xC9 [[144, 8, 12]]`.
+  - Plus **64/64 standalone SMT-LIB2 `UNSAT` proofs** (`[[126,12,10]]`, `[[90,8,10]]`, `[[72,8,8]]`, 6 Non-Abelian `d=8` codes, and 27 bit-vector/ZK theorems).
+- **Hybrid AVX2 Extended-TODD + Parallelogram-Guided $RM(1,4)$ 4-Flat Quantum T-Count (Zero Neural Networks):**
+  - **`GF(2^4) = 39`** (matches AlphaTensor-Quantum `39`, `2^{12}` mod-8), **`GF(2^5) = 63`** (`2^{15}` mod-8), **`GF(2^6) = 79`** (`2^{18} = 262,144`-state mod-8 verified!, within 2 of AlphaTensor `77`), **`GF(2^7) = 109`** (matches $\mathbb{F}_2$ rank `22` world record, `-8` vs v1.2, within 5 of AlphaTensor `104`), **`GF(2^8) AES = 131`** (`-12` vs v1.2, `-84` vs prior SOTA `215`)!
 - **New Exact-$\mathbb{Q}$ / Pure-$\mathbb{Z}$ Lie Algebra & AVX2 Records:**
   - `so(5)` `36 -> 30` ($\mathbb{Z}[1/2]$), `sl(4)` `74 -> 73` ($\mathbb{Q}$), `g_2` `154 -> 151` (pure $\mathbb{Z}$), and **17/17 zero-warning AVX2 silicon kernels** (`0.0e+00` error, up to `5.61×`–`6.33×` Block-32 speedup!).
 

@@ -1,0 +1,57 @@
+[
+  {
+    "group": "D15xC3",
+    "group_type": "d_x_c",
+    "group_args": [
+      15,
+      3
+    ],
+    "non_abelian": true,
+    "n": 180,
+    "k": 12,
+    "d_exact": 12,
+    "kd2_over_n": 9.6,
+    "a_el": [
+      0,
+      52,
+      75
+    ],
+    "b_el": [
+      0,
+      8,
+      41
+    ],
+    "x_proof": {
+      "status": "PROVEN_UNSAT",
+      "bound": "d_X >= 12",
+      "time_sec": 0.029,
+      "log": "EXACT_PROVEN_UNSAT n=180 k=12 d>=12 reps=60 nodes=60455 time=0.008s"
+    },
+    "z_proof": {
+      "status": "PROVEN_UNSAT",
+      "bound": "d_Z >= 12",
+      "time_sec": 0.035,
+      "log": "EXACT_PROVEN_UNSAT n=180 k=12 d>=12 reps=60 nodes=75389 time=0.010s"
+    },
+    "witness": {
+      "status": "WITNESS_FOUND",
+      "wt": 12,
+      "support": [
+        0,
+        2,
+        7,
+        12,
+        21,
+        28,
+        33,
+        35,
+        39,
+        130,
+        149,
+        172
+      ],
+      "time_sec": 0.024,
+      "log": "EXACT_WITNESS n=180 k=12 W<=12 FOUND_WT=12 nodes=1362 time=0.001s support=[0,2,7,12,21,28,33,35,39,130,149,172]"
+    }
+  }
+]

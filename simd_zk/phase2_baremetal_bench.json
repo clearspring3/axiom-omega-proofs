@@ -1,0 +1,24 @@
+{
+  "engines_compiled": 9,
+  "safe_worker_cap": 3,
+  "f2_tguided_avx2": {
+    "flips_per_sec_M": 8.8,
+    "rank": 20,
+    "ccz_t": 96,
+    "verified": true
+  },
+  "todd_rm4_avx2": {
+    "episodes_per_sec": 85.6,
+    "init_t": 101,
+    "best_t": 65,
+    "rm4_drops": 45,
+    "rm4_teleports": 128,
+    "verified": true
+  },
+  "lm_avx2_bilin": {
+    "restarts": 16,
+    "elapsed_sec": 1.284,
+    "converged_R25": true,
+    "max_coord_err": 2.6917580846782316e-13
+  }
+}
