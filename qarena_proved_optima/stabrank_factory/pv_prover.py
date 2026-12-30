@@ -923,6 +923,7 @@ def prove_rank_ge(
     depth_indent: str = "",
     max_cheap_frac: float = 0.45,
     gens_with_inv: Optional[List[Tuple]] = None,
+    max_vocab: int = 0,
 ) -> Tuple[bool, Optional[Tuple], Dict]:
     """Attempt to certify chi(comps) >= target_lb (i.e. exclude rank r = target_lb - 1).
 
@@ -1126,7 +1127,8 @@ def prove_rank_ge(
                 sub_orb, sub_gens = build_projected_group(n, (x, z, s), gens_with_inv, max_stab_gens=16)
             ok_r, _, _ = prove_rank_ge(
                 proj, n - 1, r, orbit_fn=sub_orb, verbose=False,
-                max_cheap_frac=max_cheap_frac, gens_with_inv=sub_gens,
+                max_cheap_frac=min(max_cheap_frac, 0.45), gens_with_inv=sub_gens,
+                max_vocab=(256 if max_vocab == 0 else max_vocab),
             )
             if ok_r:
                 orbit_lbs[okey] = r
@@ -1143,7 +1145,22 @@ def prove_rank_ge(
 
     # Enumerate vocabulary!
     t1 = time.time()
-    vocab_groups = enumerate_vocabulary_groups(n, cheap_codes)
+    if max_vocab > 0 and _CKERN is not None and hasattr(_CKERN, "enumerate_vocab_c") and 1 <= n <= 8:
+        codes_arr = np.array(sorted(cheap_codes), dtype=np.int32)
+        out_buf = np.empty(max_vocab * 3 * n, dtype=np.int32)
+        cnt = _CKERN.enumerate_vocab_c(
+            n,
+            codes_arr.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            len(codes_arr),
+            out_buf.ctypes.data_as(ctypes.POINTER(ctypes.c_int32)),
+            max_vocab,
+        )
+        if cnt == -1:
+            return False, None, {"n": n, "r": r, "cheap": len(cheap_codes), "vocab_capped": True}
+        arr = out_buf[: cnt * 3 * n].reshape(cnt, n, 3)
+        vocab_groups = [[(int(arr[i, j, 0]), int(arr[i, j, 1]), int(arr[i, j, 2])) for j in range(n)] for i in range(cnt)]
+    else:
+        vocab_groups = enumerate_vocabulary_groups(n, cheap_codes)
     if verbose:
         print(f"{depth_indent}  vocab_groups = {len(vocab_groups)} (enum {time.time()-t1:.2f}s)", flush=True)
     if len(vocab_groups) < r:
