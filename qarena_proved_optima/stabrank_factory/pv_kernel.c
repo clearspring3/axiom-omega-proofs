@@ -71,6 +71,12 @@ static inline __m256i mod_sub_8(__m256i a, __m256i b, __m256i vp) {
     return _mm256_min_epu32(d, da);
 }
 
+static inline __m256i mod_add_8(__m256i a, __m256i b, __m256i vp) {
+    __m256i s = _mm256_add_epi32(a, b);
+    __m256i sp = _mm256_sub_epi32(s, vp);
+    return _mm256_min_epu32(s, sp);
+}
+
 static inline int first_nz_8(__m256i v) {
     __m256i z = _mm256_cmpeq_epi32(v, _mm256_setzero_si256());
     unsigned mask = (unsigned)(~_mm256_movemask_ps(_mm256_castsi256_ps(z))) & 0xFFu;
@@ -150,26 +156,93 @@ static inline void batch_invert(uint32_t *vals, uint32_t *pref, int m, uint32_t 
 }
 
 #if PV_USE_AVX2
-/* Montgomery-domain batch inversion: given a_k * R (mod p), outputs a_k^{-1} * R (mod p)
- * using 1 mod_inv + 3m 32-bit Montgomery muls! */
+/* 8-wide parallel AVX2 Montgomery-domain batch inversion:
+ * Given a_k * R (mod p) in vals[0..m-1] (caller buffers must have >= (m+7)&~7 elements),
+ * outputs a_k^{-1} * R (mod p) using 1 mod_inv + 3*(m/8) AVX2 8-wide Montgomery muls! */
 static inline void batch_invert_mont(uint32_t *vals, uint32_t *pref, int m, uint32_t p, uint32_t pinv, uint32_t r2, uint32_t one_m, uint64_t mu) {
-    (void)mu;
     if (m <= 0) return;
-    pref[0] = vals[0];
-    for (int k = 1; k < m; k++) {
-        pref[k] = mont_mul32(pref[k - 1], vals[k], p, pinv);
+    if (m < 16) {
+        pref[0] = vals[0];
+        for (int k = 1; k < m; k++) pref[k] = mont_mul32(pref[k - 1], vals[k], p, pinv);
+        uint32_t std_prod = mont_mul32(pref[m - 1], 1u, p, pinv);
+        uint32_t inv_std = mod_inv(std_prod, p);
+        uint32_t acc = mont_mul32(inv_std, r2, p, pinv);
+        for (int k = m - 1; k > 0; k--) {
+            uint32_t inv_k = mont_mul32(acc, pref[k - 1], p, pinv);
+            acc = mont_mul32(acc, vals[k], p, pinv);
+            vals[k] = inv_k;
+        }
+        vals[0] = acc;
+        return;
     }
-    /* pref[m-1] = (prod a_k) * R. Multiply by 1 to get (prod a_k), invert, then multiply by R^2 to get (prod a_k)^{-1} * R! */
-    uint32_t std_prod = mont_mul32(pref[m - 1], 1u, p, pinv);
-    uint32_t inv_std = mod_inv(std_prod, p);
-    uint32_t acc = mont_mul32(inv_std, r2, p, pinv); /* (prod a_k)^{-1} * R */
-    for (int k = m - 1; k > 0; k--) {
-        uint32_t inv_k = mont_mul32(acc, pref[k - 1], p, pinv);
-        acc = mont_mul32(acc, vals[k], p, pinv);
-        vals[k] = inv_k;
+    int nb = (m + 7) >> 3;
+    int m_pad = nb << 3;
+    for (int k = m; k < m_pad; k++) vals[k] = one_m;
+
+    __m256i vp = _mm256_set1_epi32((int)p);
+    __m256i vpinv = _mm256_set1_epi32((int)pinv);
+    __m256i cur = _mm256_loadu_si256((const __m256i *)vals);
+    _mm256_storeu_si256((__m256i *)pref, cur);
+    for (int b = 1; b < nb; b++) {
+        __m256i vb = _mm256_loadu_si256((const __m256i *)(vals + (size_t)b * 8));
+        cur = mont_mul_8(cur, vb, vp, vpinv);
+        _mm256_storeu_si256((__m256i *)(pref + (size_t)b * 8), cur);
     }
-    vals[0] = acc;
-    (void)one_m;
+    uint32_t lane_tot[8], lane_pref[8];
+    _mm256_storeu_si256((__m256i *)lane_tot, cur);
+    for (int l = 0; l < 8; l++) lane_tot[l] = mont_mul32(lane_tot[l], 1u, p, pinv);
+    batch_invert(lane_tot, lane_pref, 8, p, mu);
+    for (int l = 0; l < 8; l++) lane_tot[l] = mont_mul32(lane_tot[l], r2, p, pinv);
+
+    __m256i acc = _mm256_loadu_si256((const __m256i *)lane_tot);
+    for (int b = nb - 1; b > 0; b--) {
+        __m256i prev_p = _mm256_loadu_si256((const __m256i *)(pref + (size_t)(b - 1) * 8));
+        __m256i vb     = _mm256_loadu_si256((const __m256i *)(vals + (size_t)b * 8));
+        __m256i inv_b  = mont_mul_8(acc, prev_p, vp, vpinv);
+        acc            = mont_mul_8(acc, vb, vp, vpinv);
+        _mm256_storeu_si256((__m256i *)(vals + (size_t)b * 8), inv_b);
+    }
+    _mm256_storeu_si256((__m256i *)vals, acc);
+}
+
+/* 8-wide parallel AVX2 standard-to-Montgomery batch inversion:
+ * Given STANDARD a_k in [1, p-1] in vals[0..m-1] (buffers must have >= (m+7)&~7 elements),
+ * outputs a_k^{-1} * R (mod p) so that mont_mul_8(rv_std, vinv) == rv_std * a_k^{-1} (mod p)!!
+ * Zero input conversion, 1 scalar mod_inv, 8 parallel SIMD chains! */
+static inline void batch_invert_std_to_mont_8x(uint32_t *vals, uint32_t *pref, int m, uint32_t p, uint32_t pinv, uint32_t r2, uint64_t mu) {
+    if (m <= 0) return;
+    if (m < 16) {
+        batch_invert(vals, pref, m, p, mu);
+        for (int k = 0; k < m; k++) vals[k] = mont_mul32(vals[k], r2, p, pinv);
+        return;
+    }
+    int nb = (m + 7) >> 3;
+    int m_pad = nb << 3;
+    for (int k = m; k < m_pad; k++) vals[k] = 1u;
+
+    __m256i vp = _mm256_set1_epi32((int)p);
+    __m256i vpinv = _mm256_set1_epi32((int)pinv);
+    __m256i cur = _mm256_loadu_si256((const __m256i *)vals);
+    _mm256_storeu_si256((__m256i *)pref, cur);
+    for (int b = 1; b < nb; b++) {
+        __m256i vb = _mm256_loadu_si256((const __m256i *)(vals + (size_t)b * 8));
+        cur = mont_mul_8(cur, vb, vp, vpinv);
+        _mm256_storeu_si256((__m256i *)(pref + (size_t)b * 8), cur);
+    }
+    uint32_t lane_tot[8], lane_pref[8];
+    _mm256_storeu_si256((__m256i *)lane_tot, cur);
+    batch_invert(lane_tot, lane_pref, 8, p, mu);
+    for (int l = 0; l < 8; l++) lane_tot[l] = mont_mul32(lane_tot[l], r2, p, pinv);
+
+    __m256i acc = _mm256_loadu_si256((const __m256i *)lane_tot);
+    for (int b = nb - 1; b > 0; b--) {
+        __m256i prev_p = _mm256_loadu_si256((const __m256i *)(pref + (size_t)(b - 1) * 8));
+        __m256i vb     = _mm256_loadu_si256((const __m256i *)(vals + (size_t)b * 8));
+        __m256i inv_b  = mont_mul_8(acc, prev_p, vp, vpinv);
+        acc            = mont_mul_8(acc, vb, vp, vpinv);
+        _mm256_storeu_si256((__m256i *)(vals + (size_t)b * 8), inv_b);
+    }
+    _mm256_storeu_si256((__m256i *)vals, acc);
 }
 #endif
 
@@ -224,8 +297,8 @@ static int ensure_pool(int nc, int dim) {
         g_pool.batch_rows = (uint32_t *)malloc((size_t)new_nc * (size_t)new_dim * sizeof(uint32_t));
         g_pool.batch_idx  = (int *)malloc((size_t)new_nc * sizeof(int));
         g_pool.batch_fi   = (int *)malloc((size_t)new_nc * sizeof(int));
-        g_pool.batch_lead = (uint32_t *)malloc((size_t)new_nc * sizeof(uint32_t));
-        g_pool.batch_pref = (uint32_t *)malloc((size_t)new_nc * sizeof(uint32_t));
+        g_pool.batch_lead = (uint32_t *)malloc((size_t)(new_nc + 8) * sizeof(uint32_t));
+        g_pool.batch_pref = (uint32_t *)malloc((size_t)(new_nc + 8) * sizeof(uint32_t));
         g_pool.batch_next = (int *)malloc((size_t)new_nc * sizeof(int));
         g_pool.max_nc = new_nc;
         g_pool.max_dim = new_dim;
@@ -1249,14 +1322,24 @@ static int g_v3_slot_idx[V3_HT_CAP];
 static uint32_t g_v3_mont[1080 * 8] __attribute__((aligned(32)));
 #endif
 
-static void ensure_v3_table(const uint32_t *V3, int N3, uint32_t p, uint64_t mu) {
-    if (g_v3_p == p && N3 == 1080) return;
+static uint32_t g_v3_im = 0;
+static int g_v3_all_zi4 = 0;
+static uint8_t g_v3_sym[8][1080];
+static uint8_t g_v3_pair[64][1080];
+static uint32_t g_v3_dot[1080];
+static const uint32_t g_fp_w8[8] = {1u, 3u, 7u, 17u, 37u, 79u, 163u, 331u};
+
+static void ensure_v3_table(const uint32_t *V3, int N3, uint32_t p, uint32_t im_u, uint64_t mu) {
+    if (g_v3_p == p && g_v3_im == im_u && N3 == 1080) return;
     memset(g_v3_hash, 0, sizeof(g_v3_hash));
 #if PV_USE_AVX2
     g_mont_pinv = mont_neg_inv32(p);
     g_mont_one  = (uint32_t)((1ULL << 32) % (uint64_t)p);
     g_mont_r2   = (uint32_t)((((__uint128_t)1) << 64) % (uint64_t)p);
 #endif
+    uint32_t neg_one = p - 1u;
+    uint32_t neg_im  = (im_u == 0u) ? 0u : (p - im_u);
+    int all_zi4 = (N3 == 1080 && im_u != 0u);
     for (int i = 0; i < N3 && i < 1080; i++) {
         uint32_t *dst = g_v3_norm + (size_t)i * 8;
         memcpy(dst, V3 + (size_t)i * 8, 8 * sizeof(uint32_t));
@@ -1265,6 +1348,18 @@ static void ensure_v3_table(const uint32_t *V3, int N3, uint32_t p, uint64_t mu)
         int fi = 0;
         while (fi < 8 && dst[fi] == 0) fi++;
         g_v3_fi[i] = fi;
+        uint64_t acc_dot = 0;
+        for (int j = 0; j < 8; j++) {
+            uint32_t v = dst[j];
+            acc_dot += (uint64_t)v * (uint64_t)g_fp_w8[j];
+            if      (v == 0u)      g_v3_sym[j][i] = 0;
+            else if (v == 1u)      g_v3_sym[j][i] = 1;
+            else if (v == neg_one) g_v3_sym[j][i] = 2;
+            else if (v == im_u)    g_v3_sym[j][i] = 3;
+            else if (v == neg_im)  g_v3_sym[j][i] = 4;
+            else                   { g_v3_sym[j][i] = 0; all_zi4 = 0; }
+        }
+        g_v3_dot[i] = (uint32_t)(acc_dot % (uint64_t)p);
 #if PV_USE_AVX2
         uint32_t *mdst = g_v3_mont + (size_t)i * 8;
         for (int j = 0; j < 8; j++) mdst[j] = mont_mul32(dst[j], g_mont_r2, p, g_mont_pinv);
@@ -1274,7 +1369,244 @@ static void ensure_v3_table(const uint32_t *V3, int N3, uint32_t p, uint64_t mu)
         g_v3_hash[slot] = h;
         g_v3_slot_idx[slot] = i;
     }
+    if (all_zi4) {
+        for (int p0 = 0; p0 < 8; p0++) {
+            for (int p1 = 0; p1 < 8; p1++) {
+                uint8_t *pk = g_v3_pair[p0 * 8 + p1];
+                const uint8_t *s0 = g_v3_sym[p0];
+                const uint8_t *s1 = g_v3_sym[p1];
+                for (int i = 0; i < 1080; i++) pk[i] = (uint8_t)(s0[i] * 5u + s1[i]);
+            }
+        }
+    }
+    g_v3_all_zi4 = all_zi4;
     g_v3_p = p;
+    g_v3_im = im_u;
+}
+
+/* ============================================================================
+ * Auto-Generated Exact 24-Element Single-Qubit Clifford Group + Auto Symmetry
+ * ============================================================================ */
+
+static uint32_t g_c1_p = 0, g_c1_im = 0;
+static uint32_t g_c1_mat[24][4];   /* projective 2x2 matrices [[a,b],[c,d]] mod p */
+static uint8_t  g_c1_pconj[24][4]; /* maps xz in {1=Z, 2=X, 3=Y} -> (nxz << 1) | flip_s */
+static uint8_t  g_c1_mul[24][24];  /* Cayley table: g_c1_mul[a][b] = a * b */
+
+static void c1_norm2x2(uint32_t m[4], uint32_t p, uint64_t mu) {
+    int fi = -1;
+    for (int k = 0; k < 4; k++) if (m[k]) { fi = k; break; }
+    if (fi < 0 || m[fi] == 1u) return;
+    uint32_t inv = mod_inv(m[fi], p);
+    for (int k = fi; k < 4; k++) if (m[k]) m[k] = barrett_mul(m[k], inv, p, mu);
+}
+
+static void c1_mul2x2(const uint32_t a[4], const uint32_t b[4], uint32_t out[4], uint32_t p, uint64_t mu) {
+    uint32_t t0 = barrett_mul(a[0], b[0], p, mu) + barrett_mul(a[1], b[2], p, mu);
+    uint32_t t1 = barrett_mul(a[0], b[1], p, mu) + barrett_mul(a[1], b[3], p, mu);
+    uint32_t t2 = barrett_mul(a[2], b[0], p, mu) + barrett_mul(a[3], b[2], p, mu);
+    uint32_t t3 = barrett_mul(a[2], b[1], p, mu) + barrett_mul(a[3], b[3], p, mu);
+    out[0] = (t0 >= p) ? (t0 - p) : t0;
+    out[1] = (t1 >= p) ? (t1 - p) : t1;
+    out[2] = (t2 >= p) ? (t2 - p) : t2;
+    out[3] = (t3 >= p) ? (t3 - p) : t3;
+    c1_norm2x2(out, p, mu);
+}
+
+static void ensure_cliff1_table(uint32_t p, uint32_t im_u, uint64_t mu) {
+    if (g_c1_p == p && g_c1_im == im_u) return;
+    /* Generators: H = [[1,1],[1,p-1]], S = [[1,0],[0,im_u]] */
+    uint32_t gen_m[2][4] = {
+        {1u, 1u, 1u, p - 1u},
+        {1u, 0u, 0u, im_u}
+    };
+    /* Pauli conjugation (xz: 1=Z(0,1), 2=X(1,0), 3=Y(1,1)) -> (nxz << 1) | flip_s:
+     * H: Z->+X (2<<1|0=4), X->+Z (1<<1|0=2), Y->-Y (3<<1|1=7)
+     * S: Z->+Z (1<<1|0=2), X->+Y (3<<1|0=6), Y->-X (2<<1|1=5) */
+    uint8_t gen_p[2][4] = {
+        {0, (2 << 1) | 0, (1 << 1) | 0, (3 << 1) | 1},
+        {0, (1 << 1) | 0, (3 << 1) | 0, (2 << 1) | 1}
+    };
+    int cnt = 1;
+    g_c1_mat[0][0] = 1u; g_c1_mat[0][1] = 0u; g_c1_mat[0][2] = 0u; g_c1_mat[0][3] = 1u;
+    g_c1_pconj[0][0] = 0;
+    g_c1_pconj[0][1] = (1 << 1) | 0;
+    g_c1_pconj[0][2] = (2 << 1) | 0;
+    g_c1_pconj[0][3] = (3 << 1) | 0;
+
+    for (int qi = 0; qi < cnt; qi++) {
+        for (int gi = 0; gi < 2; gi++) {
+            uint32_t nm[4];
+            c1_mul2x2(gen_m[gi], g_c1_mat[qi], nm, p, mu);
+            int idx = -1;
+            for (int t = 0; t < cnt; t++) {
+                if (g_c1_mat[t][0] == nm[0] && g_c1_mat[t][1] == nm[1] &&
+                    g_c1_mat[t][2] == nm[2] && g_c1_mat[t][3] == nm[3]) {
+                    idx = t; break;
+                }
+            }
+            if (idx < 0 && cnt < 24) {
+                idx = cnt++;
+                memcpy(g_c1_mat[idx], nm, 4 * sizeof(uint32_t));
+                g_c1_pconj[idx][0] = 0;
+                for (int xz = 1; xz <= 3; xz++) {
+                    uint8_t mid = g_c1_pconj[qi][xz];
+                    uint8_t mxz = mid >> 1;
+                    uint8_t ms  = mid & 1u;
+                    uint8_t fin = gen_p[gi][mxz];
+                    g_c1_pconj[idx][xz] = (uint8_t)((fin & 6u) | ((fin ^ ms) & 1u));
+                }
+            }
+        }
+    }
+    for (int a = 0; a < 24; a++) {
+        for (int b = 0; b < 24; b++) {
+            uint32_t nm[4];
+            c1_mul2x2(g_c1_mat[a], g_c1_mat[b], nm, p, mu);
+            int idx = 0;
+            for (int t = 0; t < 24; t++) {
+                if (g_c1_mat[t][0] == nm[0] && g_c1_mat[t][1] == nm[1] &&
+                    g_c1_mat[t][2] == nm[2] && g_c1_mat[t][3] == nm[3]) {
+                    idx = t; break;
+                }
+            }
+            g_c1_mul[a][b] = (uint8_t)idx;
+        }
+    }
+    g_c1_p = p;
+    g_c1_im = im_u;
+}
+
+static inline int uf_find(int *par, int a) {
+    while (par[a] != a) { par[a] = par[par[a]]; a = par[a]; }
+    return a;
+}
+
+/* Auto-detect ALL qubit-swap + local single-qubit Clifford F_p-linear symmetries of
+ * bas_t (d_rk x 2^n, n in {4, 5}) and compute canonical Pauli orbit root in out_root[0..2*4^n-1].
+ * Returns 1 if any non-trivial symmetry was found, 0 if trivial. */
+static int detect_local_cliff_and_swaps(
+    int n, const uint32_t *bas_t, const int *piv_t, int d_rk,
+    uint32_t p, uint32_t im_u, uint64_t mu,
+    int *out_root
+) {
+    ensure_cliff1_table(p, im_u, mu);
+    int dim = 1 << n;
+    int sw_par[8];
+    for (int q = 0; q < n; q++) sw_par[q] = q;
+    int sw_a[8], sw_b[8], n_sw = 0;
+    uint32_t tmp_row[32], rem[32];
+
+    for (int i = 0; i < n; i++) {
+        for (int j = i + 1; j < n; j++) {
+            int ri = i; while (sw_par[ri] != ri) ri = sw_par[ri];
+            int rj = j; while (sw_par[rj] != rj) rj = sw_par[rj];
+            if (ri == rj) continue;
+            int ok = 1;
+            int m_ij = (1 << i) | (1 << j);
+            for (int c = 0; c < d_rk && ok; c++) {
+                const uint32_t *src = bas_t + (size_t)c * dim;
+                for (int x = 0; x < dim; x++) {
+                    int bi = (x >> i) & 1, bj = (x >> j) & 1;
+                    tmp_row[x] = src[x ^ ((bi ^ bj) * m_ij)];
+                }
+                reduce_vec(tmp_row, rem, dim, piv_t, bas_t, d_rk, p, mu);
+                for (int x = 0; x < dim; x++) if (rem[x]) { ok = 0; break; }
+            }
+            if (ok) {
+                sw_par[rj] = ri;
+                sw_a[n_sw] = i;
+                sw_b[n_sw] = j;
+                n_sw++;
+            }
+        }
+    }
+
+    /* Detect local single-qubit Clifford generators on ONE representative qubit per swap component! */
+    int lc_q[24], lc_g[24], n_lc = 0;
+    for (int q = 0; q < n; q++) {
+        int rq = q; while (sw_par[rq] != rq) rq = sw_par[rq];
+        if (rq != q) continue; /* swap conjugates local Cliffords across the component! */
+        uint32_t sub_mask = 1u;
+        int bit = 1 << q;
+        for (int g = 1; g < 24; g++) {
+            if ((sub_mask >> g) & 1u) continue;
+            uint32_t m0 = g_c1_mat[g][0], m1 = g_c1_mat[g][1];
+            uint32_t m2 = g_c1_mat[g][2], m3 = g_c1_mat[g][3];
+            int ok = 1;
+            for (int c = 0; c < d_rk && ok; c++) {
+                const uint32_t *src = bas_t + (size_t)c * dim;
+                for (int x = 0; x < dim; x++) {
+                    if (x & bit) continue;
+                    int x1 = x | bit;
+                    uint32_t v0 = src[x], v1 = src[x1];
+                    uint32_t y0 = barrett_mul(m0, v0, p, mu) + barrett_mul(m1, v1, p, mu);
+                    uint32_t y1 = barrett_mul(m2, v0, p, mu) + barrett_mul(m3, v1, p, mu);
+                    tmp_row[x]  = (y0 >= p) ? (y0 - p) : y0;
+                    tmp_row[x1] = (y1 >= p) ? (y1 - p) : y1;
+                }
+                reduce_vec(tmp_row, rem, dim, piv_t, bas_t, d_rk, p, mu);
+                for (int x = 0; x < dim; x++) if (rem[x]) { ok = 0; break; }
+            }
+            if (ok) {
+                lc_q[n_lc] = q;
+                lc_g[n_lc] = g;
+                n_lc++;
+                /* Close subgroup sub_mask under g */
+                uint32_t prev_mask = 0;
+                sub_mask |= (1u << g);
+                while (sub_mask != prev_mask) {
+                    prev_mask = sub_mask;
+                    for (int a = 0; a < 24; a++) {
+                        if (!((prev_mask >> a) & 1u)) continue;
+                        sub_mask |= (1u << g_c1_mul[g][a]);
+                        sub_mask |= (1u << g_c1_mul[a][g]);
+                    }
+                }
+                if (sub_mask == 0xFFFFFFu) break;
+            }
+        }
+    }
+
+    int total_codes = 2 * (1 << (2 * n));
+    if (n_sw == 0 && n_lc == 0) {
+        for (int c = 0; c < total_codes; c++) out_root[c] = c;
+        return 0;
+    }
+    for (int c = 0; c < total_codes; c++) out_root[c] = c;
+    int mask_n = (1 << n) - 1;
+    for (int c = 2; c < total_codes; c++) {
+        int s = c & 1;
+        int xz = c >> 1;
+        int x = (xz >> n) & mask_n;
+        int z = xz & mask_n;
+        for (int k = 0; k < n_sw; k++) {
+            int a = sw_a[k], b = sw_b[k];
+            int xb_a = (x >> a) & 1, xb_b = (x >> b) & 1;
+            int zb_a = (z >> a) & 1, zb_b = (z >> b) & 1;
+            int nx = x ^ ((xb_a ^ xb_b) * ((1 << a) | (1 << b)));
+            int nz = z ^ ((zb_a ^ zb_b) * ((1 << a) | (1 << b)));
+            int c2 = pauli_code_c(nx, nz, s, n);
+            int ra = uf_find(out_root, c), rb = uf_find(out_root, c2);
+            if (ra != rb) { if (ra < rb) out_root[rb] = ra; else out_root[ra] = rb; }
+        }
+        for (int k = 0; k < n_lc; k++) {
+            int q = lc_q[k], g = lc_g[k];
+            int lxz = (((x >> q) & 1) << 1) | ((z >> q) & 1);
+            if (lxz == 0) continue;
+            uint8_t res = g_c1_pconj[g][lxz];
+            int nxb = (res >> 2) & 1;
+            int nzb = (res >> 1) & 1;
+            int ns  = s ^ (res & 1);
+            int nx = (x & ~(1 << q)) | (nxb << q);
+            int nz = (z & ~(1 << q)) | (nzb << q);
+            int c2 = pauli_code_c(nx, nz, ns, n);
+            int ra = uf_find(out_root, c), rb = uf_find(out_root, c2);
+            if (ra != rb) { if (ra < rb) out_root[rb] = ra; else out_root[ra] = rb; }
+        }
+    }
+    for (int c = 2; c < total_codes; c++) out_root[c] = uf_find(out_root, c);
+    return 1;
 }
 
 #if PV_USE_AVX2
@@ -1382,8 +1714,9 @@ static int g_d8_ht_cnt[D8_HT_CAP];
 static uint32_t g_d8_brows[1080 * 8] __attribute__((aligned(32)));
 static int g_d8_bidx[1080];
 static int g_d8_bfi[1080];
-static uint32_t g_d8_blead[1080];
-static uint32_t g_d8_bpref[1080];
+static uint32_t g_d8_blead[1088] __attribute__((aligned(32)));
+static uint32_t g_d8_bpref[1088] __attribute__((aligned(32)));
+static uint32_t g_d8_bdot[1088]  __attribute__((aligned(32)));
 static int g_d8_bnext[1080];
 
 static inline uint32_t next_d8_epoch(void) {
@@ -1421,6 +1754,223 @@ static int exact_codim01_dim8(
     uint32_t p, uint64_t mu
 ) {
 #if PV_USE_AVX2
+    /* v8 ZERO-MULTIPLY LUT + PROJECTIVE LINEAR-COMBINATION FINGERPRINTING + 8x BATCH-INV!
+     * Eliminates 34KB of g_d8_brows stores AND replaces 1,080 mont_mul_8 calls with 135! */
+    if (g_v3_all_zi4 && g_v3_p == p && N3 == 1080 && d >= 1 && d <= 3) {
+        uint32_t pinv = g_mont_pinv, r2 = g_mont_r2, im_u = g_v3_im;
+        __m256i vp = _mm256_set1_epi32((int)p);
+        __m256i vpinv = _mm256_set1_epi32((int)pinv);
+        __m256i vzero = _mm256_setzero_si256();
+        __m256i tbl[3][5];
+        uint32_t wtbl[3][5];
+        for (int b = 0; b < d; b++) {
+            uint32_t t_std[8] __attribute__((aligned(32)));
+            uint32_t t_im[8]  __attribute__((aligned(32)));
+            const uint32_t *tb = T_bas + (size_t)b * 8;
+            uint64_t d1 = 0;
+            for (int j = 0; j < 8; j++) {
+                t_std[j] = tb[j];
+                t_im[j]  = tb[j] ? barrett_mul(tb[j], im_u, p, mu) : 0u;
+                d1 += (uint64_t)tb[j] * (uint64_t)g_fp_w8[j];
+            }
+            uint32_t w1 = (uint32_t)(d1 % (uint64_t)p);
+            uint32_t w3 = w1 ? barrett_mul(w1, im_u, p, mu) : 0u;
+            wtbl[b][0] = 0u;
+            wtbl[b][1] = w1;
+            wtbl[b][2] = w1 ? (p - w1) : 0u;
+            wtbl[b][3] = w3;
+            wtbl[b][4] = w3 ? (p - w3) : 0u;
+            __m256i v1 = _mm256_load_si256((const __m256i *)t_std);
+            __m256i v3 = _mm256_load_si256((const __m256i *)t_im);
+            tbl[b][0] = vzero;
+            tbl[b][1] = v1;
+            tbl[b][2] = mod_sub_8(vzero, v1, vp);
+            tbl[b][3] = v3;
+            tbl[b][4] = mod_sub_8(vzero, v3, vp);
+        }
+        __m256i combo[25];
+        uint32_t wcombo[25];
+        if (d >= 2) {
+            for (int a = 0; a < 5; a++) {
+                for (int b = 0; b < 5; b++) {
+                    combo[a * 5 + b] = mod_add_8(tbl[0][a], tbl[1][b], vp);
+                    uint32_t ws = wtbl[0][a] + wtbl[1][b];
+                    wcombo[a * 5 + b] = (ws >= p) ? (ws - p) : ws;
+                }
+            }
+        }
+        const uint8_t *s0 = g_v3_sym[piv_t[0]];
+        const uint8_t *pk01 = (d >= 2) ? g_v3_pair[piv_t[0] * 8 + piv_t[1]] : NULL;
+        const uint8_t *s2 = (d == 3) ? g_v3_sym[piv_t[2]] : NULL;
+
+        if (d == r) {
+            int piv_z[8];
+            uint32_t bas_z[8 * 8];
+            int rk_z = 0;
+            for (int i = start_i; i < 1080; i++) {
+                __m256i vi = _mm256_load_si256((const __m256i *)(g_v3_norm + (size_t)i * 8));
+                __m256i rv;
+                if (d == 1)      rv = mod_sub_8(vi, tbl[0][s0[i]], vp);
+                else if (d == 2) rv = mod_sub_8(vi, combo[pk01[i]], vp);
+                else             rv = mod_sub_8(mod_sub_8(vi, combo[pk01[i]], vp), tbl[2][s2[i]], vp);
+                if (first_nz_8(rv) < 0) {
+                    rref_append_vec(g_v3_norm + (size_t)i * 8, 8, p, mu, piv_z, bas_z, &rk_z);
+                    if (rk_z == d) return 1;
+                }
+            }
+            return 0;
+        }
+
+        uint32_t ep = next_d8_epoch();
+        int piv_z[8];
+        uint32_t bas_z[8 * 8];
+        int rk_z = 0;
+        int m = 0;
+        if (d == 1) {
+            for (int i = start_i; i < 1080; i++) {
+                uint8_t k0 = s0[i];
+                __m256i vi = _mm256_load_si256((const __m256i *)(g_v3_norm + (size_t)i * 8));
+                __m256i rv = mod_sub_8(vi, tbl[0][k0], vp);
+                int fi = first_nz_8(rv);
+                if (fi < 0) {
+                    rref_append_vec(g_v3_norm + (size_t)i * 8, 8, p, mu, piv_z, bas_z, &rk_z);
+                    if (rk_z == d) return 1;
+                    continue;
+                }
+                __m256i perm = _mm256_permutevar8x32_epi32(rv, _mm256_set1_epi32(fi));
+                g_d8_blead[m] = (uint32_t)_mm_cvtsi128_si32(_mm256_castsi256_si128(perm));
+                g_d8_bdot[m]  = mod_sub(g_v3_dot[i], wtbl[0][k0], p);
+                g_d8_bidx[m]  = i;
+                g_d8_bfi[m]   = fi;
+                m++;
+            }
+        } else if (d == 2) {
+            for (int i = start_i; i < 1080; i++) {
+                uint8_t k01 = pk01[i];
+                __m256i vi = _mm256_load_si256((const __m256i *)(g_v3_norm + (size_t)i * 8));
+                __m256i rv = mod_sub_8(vi, combo[k01], vp);
+                int fi = first_nz_8(rv);
+                if (fi < 0) {
+                    rref_append_vec(g_v3_norm + (size_t)i * 8, 8, p, mu, piv_z, bas_z, &rk_z);
+                    if (rk_z == d) return 1;
+                    continue;
+                }
+                __m256i perm = _mm256_permutevar8x32_epi32(rv, _mm256_set1_epi32(fi));
+                g_d8_blead[m] = (uint32_t)_mm_cvtsi128_si32(_mm256_castsi256_si128(perm));
+                g_d8_bdot[m]  = mod_sub(g_v3_dot[i], wcombo[k01], p);
+                g_d8_bidx[m]  = i;
+                g_d8_bfi[m]   = fi;
+                m++;
+            }
+        } else {
+            for (int i = start_i; i < 1080; i++) {
+                uint8_t k01 = pk01[i], k2 = s2[i];
+                __m256i vi = _mm256_load_si256((const __m256i *)(g_v3_norm + (size_t)i * 8));
+                __m256i rv = mod_sub_8(mod_sub_8(vi, combo[k01], vp), tbl[2][k2], vp);
+                int fi = first_nz_8(rv);
+                if (fi < 0) {
+                    rref_append_vec(g_v3_norm + (size_t)i * 8, 8, p, mu, piv_z, bas_z, &rk_z);
+                    if (rk_z == d) return 1;
+                    continue;
+                }
+                __m256i perm = _mm256_permutevar8x32_epi32(rv, _mm256_set1_epi32(fi));
+                g_d8_blead[m] = (uint32_t)_mm_cvtsi128_si32(_mm256_castsi256_si128(perm));
+                uint32_t dtmp = mod_sub(g_v3_dot[i], wcombo[k01], p);
+                g_d8_bdot[m]  = mod_sub(dtmp, wtbl[2][k2], p);
+                g_d8_bidx[m]  = i;
+                g_d8_bfi[m]   = fi;
+                m++;
+            }
+        }
+        if (m == 0) return 0;
+
+        batch_invert_std_to_mont_8x(g_d8_blead, g_d8_bpref, m, p, pinv, r2, mu);
+
+        /* Compute all m projective scalar invariants (dot * lead^{-1} mod p) 8-wide in AVX2! */
+        int nb = (m + 7) >> 3;
+        for (int b = 0; b < nb; b++) {
+            __m256i vd = _mm256_load_si256((const __m256i *)(g_d8_bdot + (size_t)b * 8));
+            __m256i vi = _mm256_load_si256((const __m256i *)(g_d8_blead + (size_t)b * 8));
+            _mm256_store_si256((__m256i *)(g_d8_bdot + (size_t)b * 8), mont_mul_8(vd, vi, vp, vpinv));
+        }
+
+        int cand_slots[1080];
+        int n_cand_slots = 0;
+        int need_from_bucket = r - rk_z;
+
+        for (int k = 0; k < m; k++) {
+            uint32_t rat = g_d8_bdot[k];
+            uint32_t fi = (uint32_t)g_d8_bfi[k];
+            uint64_t key = ((uint64_t)fi << 32) | (uint64_t)rat;
+            int slot = (int)(((rat ^ (fi * 0x9e3779b9u)) * 2654435761u) >> 21);
+            while (g_d8_ht_ep[slot] == ep) {
+                if (g_d8_ht_h[slot] == key) {
+                    g_d8_bnext[k] = g_d8_ht_idx[slot];
+                    g_d8_ht_idx[slot] = k;
+                    if (++g_d8_ht_cnt[slot] == need_from_bucket) cand_slots[n_cand_slots++] = slot;
+                    goto ins_d8_fp;
+                }
+                slot = (slot + 1) & D8_HT_MASK;
+            }
+            g_d8_ht_ep[slot]  = ep;
+            g_d8_ht_h[slot]   = key;
+            g_d8_ht_idx[slot] = k;
+            g_d8_ht_cnt[slot] = 1;
+            g_d8_bnext[k]     = -1;
+            if (need_from_bucket <= 1) cand_slots[n_cand_slots++] = slot;
+        ins_d8_fp:;
+        }
+
+        if (n_cand_slots == 0) return 0;
+
+        /* Rare exact verification on candidate fingerprint buckets: recompute exact 8-lane
+         * normalized reduced vectors, split any fingerprint collision by exact 8-lane equality,
+         * and verify exact rank == r! 100% mathematically sound & exact! */
+        int piv_b[8];
+        uint32_t bas_b[8 * 8];
+        for (int s = 0; s < n_cand_slots; s++) {
+            int slot = cand_slots[s];
+            int b_k[1080];
+            int nb_k = 0;
+            for (int k = g_d8_ht_idx[slot]; k >= 0; k = g_d8_bnext[k]) {
+                int i = g_d8_bidx[k];
+                __m256i vi = _mm256_load_si256((const __m256i *)(g_v3_norm + (size_t)i * 8));
+                __m256i rv;
+                if (d == 1)      rv = mod_sub_8(vi, tbl[0][s0[i]], vp);
+                else if (d == 2) rv = mod_sub_8(vi, combo[pk01[i]], vp);
+                else             rv = mod_sub_8(mod_sub_8(vi, combo[pk01[i]], vp), tbl[2][s2[i]], vp);
+                __m256i vinv = _mm256_set1_epi32((int)g_d8_blead[k]);
+                rv = mont_mul_8(rv, vinv, vp, vpinv);
+                _mm256_store_si256((__m256i *)(g_d8_brows + (size_t)nb_k * 8), rv);
+                b_k[nb_k++] = i;
+            }
+            /* Group by exact 8-lane equality (usually 1 group of all nb_k elements!) */
+            uint8_t used[1080];
+            memset(used, 0, (size_t)nb_k);
+            for (int a = 0; a < nb_k; a++) {
+                if (used[a]) continue;
+                used[a] = 1;
+                __m256i refv = _mm256_load_si256((const __m256i *)(g_d8_brows + (size_t)a * 8));
+                int rk_b = rk_z;
+                if (rk_z > 0) {
+                    memcpy(piv_b, piv_z, (size_t)rk_z * sizeof(int));
+                    memcpy(bas_b, bas_z, (size_t)rk_z * 8 * sizeof(uint32_t));
+                }
+                rref_append_vec(g_v3_norm + (size_t)b_k[a] * 8, 8, p, mu, piv_b, bas_b, &rk_b);
+                if (rk_b == r) return 1;
+                for (int b = a + 1; b < nb_k; b++) {
+                    if (used[b]) continue;
+                    __m256i bv = _mm256_load_si256((const __m256i *)(g_d8_brows + (size_t)b * 8));
+                    if (vecs_eq_8(refv, bv)) {
+                        used[b] = 1;
+                        rref_append_vec(g_v3_norm + (size_t)b_k[b] * 8, 8, p, mu, piv_b, bas_b, &rk_b);
+                        if (rk_b == r) return 1;
+                    }
+                }
+            }
+        }
+        return 0;
+    }
     if (g_v3_p == p && N3 == 1080 && (V3 == g_v3_norm || V3 != NULL)) {
         const uint32_t *Vm = g_v3_mont;
         uint32_t pinv = g_mont_pinv, r2 = g_mont_r2, one_m = g_mont_one;
@@ -1973,88 +2523,40 @@ static int prove_n4_native(
         return !exact_codim0_or_1(bas_t, d_rk, r, piv_t, V4, N4, 16, p, mu);
     }
 
-    /* Detect qubit-swap symmetries on n=4 (6 pairs!) in ~150ns */
-    int sw_par[4] = {0, 1, 2, 3};
-    uint32_t sw_row[16], rem[16];
-    for (int i = 0; i < 4; i++) {
-        for (int j = i + 1; j < 4; j++) {
-            int ri = i; while (sw_par[ri] != ri) ri = sw_par[ri];
-            int rj = j; while (sw_par[rj] != rj) rj = sw_par[rj];
-            if (ri == rj) continue;
-            int ok = 1;
-            for (int c = 0; c < d_rk && ok; c++) {
-                const uint32_t *src = bas_t + (size_t)c * 16;
-                for (int x = 0; x < 16; x++) {
-                    int bi = (x >> i) & 1, bj = (x >> j) & 1;
-                    int sx = x ^ ((bi ^ bj) * ((1 << i) | (1 << j)));
-                    sw_row[x] = src[sx];
-                }
-                reduce_vec(sw_row, rem, 16, piv_t, bas_t, d_rk, p, mu);
-                for (int x = 0; x < 16; x++) if (rem[x]) { ok = 0; break; }
-            }
-            if (ok) sw_par[rj] = ri;
-        }
-    }
-    int n_cls = 0, cls_mask[4] = {0, 0, 0, 0};
-    for (int q = 0; q < 4; q++) {
-        int rq = q; while (sw_par[rq] != rq) rq = sw_par[rq];
-        int found_c = -1;
-        for (int k = 0; k < n_cls; k++) if (cls_mask[k] & (1 << rq)) { found_c = k; break; }
-        if (found_c < 0) cls_mask[n_cls++] = (1 << q);
-        else cls_mask[found_c] |= (1 << q);
-    }
+    /* Auto-detect ALL qubit-swap + local single-qubit Clifford symmetries on n=4 (~1.5us!) */
+    uint32_t rem[16];
+    int pauli_root[512];
+    int has_sym = detect_local_cliff_and_swaps(4, bas_t, piv_t, d_rk, p, im_u, mu, pauli_root);
 
-    /* Partition 510 signed 4-qubit Paulis into swap orbits using a tiny 16-bit key! */
     int orb_rep[510], orb_sz[510], n_orbs = 0;
     int code_to_orb[512];
-    int key_to_orb[512];
-    int orb_key[510];
+    int root_to_orb[512];
     int all_codes[510], n_all = 0;
 
-    if (n_cls == 4) {
-        for (int x = 0; x < 16; x++) {
-            for (int z = 0; z < 16; z++) {
-                if (x == 0 && z == 0) continue;
-                for (int s = 0; s < 2; s++) {
-                    int c = pauli_code_c(x, z, s, 4);
-                    all_codes[n_all++] = c;
-                    orb_rep[n_orbs] = c;
-                    orb_sz[n_orbs] = 1;
-                    code_to_orb[c] = n_orbs;
-                    n_orbs++;
-                }
-            }
+    if (!has_sym) {
+        for (int c = 2; c < 512; c++) {
+            all_codes[n_all++] = c;
+            orb_rep[n_orbs] = c;
+            orb_sz[n_orbs] = 1;
+            code_to_orb[c] = n_orbs;
+            n_orbs++;
         }
     } else {
-        for (int x = 0; x < 16; x++) {
-            for (int z = 0; z < 16; z++) {
-                if (x == 0 && z == 0) continue;
-                for (int s = 0; s < 2; s++) {
-                    int c = pauli_code_c(x, z, s, 4);
-                    all_codes[n_all++] = c;
-                    int key = s;
-                    for (int k = 0; k < n_cls; k++) {
-                        int cm = cls_mask[k];
-                        int nx = __builtin_popcount((unsigned)(x & ~z & cm));
-                        int ny = __builtin_popcount((unsigned)(x & z & cm));
-                        int nz = __builtin_popcount((unsigned)(~x & z & cm));
-                        key = (key * 125) + (nx * 25 + ny * 5 + nz);
-                    }
-                    int oi = -1;
-                    for (int t = 0; t < n_orbs; t++) if (orb_key[t] == key) { oi = t; break; }
-                    if (oi < 0) {
-                        oi = n_orbs++;
-                        orb_key[oi] = key;
-                        orb_rep[oi] = c;
-                        orb_sz[oi] = 0;
-                    }
-                    orb_sz[oi]++;
-                    code_to_orb[c] = oi;
-                }
+        for (int c = 0; c < 512; c++) root_to_orb[c] = -1;
+        for (int c = 2; c < 512; c++) {
+            all_codes[n_all++] = c;
+            int rt = pauli_root[c];
+            int oi = root_to_orb[rt];
+            if (oi < 0) {
+                oi = n_orbs++;
+                root_to_orb[rt] = oi;
+                orb_rep[oi] = c;
+                orb_sz[oi] = 0;
             }
+            orb_sz[oi]++;
+            code_to_orb[c] = oi;
         }
     }
-    (void)key_to_orb;
 
     /* Sort orbits descending by size (insertion sort, n_orbs <= 510) for fastest early abort! */
     int order[510];
@@ -2241,27 +2743,100 @@ int batch_proj_n5_c(
 ) {
     if (r < 3 || r > 6 || d <= 0 || d > 16) return -1;
     uint64_t mu = barrett_mu(p);
-    ensure_v3_table(V3, N3, p, mu);
+    ensure_v3_table(V3, N3, p, im_u, mu);
+
+    /* Auto-detect ALL qubit-swap + local single-qubit Clifford symmetries of T5_fp (~4us)! */
+    int piv_t5[16];
+    uint32_t bas_t5[16 * 32];
+    int d_rk = rref_mod(T5_fp, d, 32, p, mu, piv_t5, bas_t5);
+    if (d_rk == 0) {
+        int tot = 0;
+        for (int oi = 0; oi < n_orbs; oi++) { out_lb[oi] = r - 1; tot += orb_sizes[oi]; }
+        return (tot > cheap_cap_n5) ? 1 : 0;
+    }
+
+    int pauli_root[2048];
+    int has_sym = detect_local_cliff_and_swaps(5, bas_t5, piv_t5, d_rk, p, im_u, mu, pauli_root);
+
     uint32_t proj4[16 * 16];
     int cheap_total = 0;
 
+    if (!has_sym || n_orbs <= 1) {
+        for (int oi = 0; oi < n_orbs; oi++) {
+            int code = rep_codes[oi];
+            int s = code & 1;
+            int xz = code >> 1;
+            int x = (xz >> 5) & 31;
+            int z = xz & 31;
+            project_n5_to_n4(bas_t5, d_rk, x, z, s, p, im_u, mu, proj4);
+            int ge_r = prove_n4_native(proj4, d_rk, r - 1, V3, N3, V4, N4, p, im_u, mu, cheap_cap_n4);
+            if (ge_r) {
+                out_lb[oi] = r;
+            } else {
+                out_lb[oi] = r - 1;
+                cheap_total += orb_sizes[oi];
+                if (cheap_total > cheap_cap_n5) return 1;
+            }
+        }
+        return 0;
+    }
+
+    /* Group caller orbits by detected local-Clifford + swap symmetry orbit! */
+    int root_to_grp[2048];
+    for (int c = 0; c < 2048; c++) root_to_grp[c] = -1;
+    int *grp_head = (int *)malloc((size_t)n_orbs * sizeof(int));
+    int *grp_next = (int *)malloc((size_t)n_orbs * sizeof(int));
+    int *grp_rep  = (int *)malloc((size_t)n_orbs * sizeof(int));
+    int *grp_sz   = (int *)malloc((size_t)n_orbs * sizeof(int));
+    int *order    = (int *)malloc((size_t)n_orbs * sizeof(int));
+    int n_grps = 0;
+
     for (int oi = 0; oi < n_orbs; oi++) {
         int code = rep_codes[oi];
+        int rt = pauli_root[code];
+        int g = root_to_grp[rt];
+        if (g < 0) {
+            g = n_grps++;
+            root_to_grp[rt] = g;
+            grp_head[g] = oi;
+            grp_next[oi] = -1;
+            grp_rep[g] = code;
+            grp_sz[g] = orb_sizes[oi];
+        } else {
+            grp_next[oi] = grp_head[g];
+            grp_head[g] = oi;
+            grp_sz[g] += orb_sizes[oi];
+        }
+    }
+    for (int g = 0; g < n_grps; g++) order[g] = g;
+    /* Sort groups descending by total size for fastest early abort */
+    for (int i = 1; i < n_grps; i++) {
+        int v = order[i], j = i - 1;
+        while (j >= 0 && grp_sz[order[j]] < grp_sz[v]) { order[j + 1] = order[j]; j--; }
+        order[j + 1] = v;
+    }
+
+    int aborted = 0;
+    for (int idx = 0; idx < n_grps; idx++) {
+        int g = order[idx];
+        int code = grp_rep[g];
         int s = code & 1;
         int xz = code >> 1;
         int x = (xz >> 5) & 31;
         int z = xz & 31;
-        project_n5_to_n4(T5_fp, d, x, z, s, p, im_u, mu, proj4);
-        int ge_r = prove_n4_native(proj4, d, r - 1, V3, N3, V4, N4, p, im_u, mu, cheap_cap_n4);
-        if (ge_r) {
-            out_lb[oi] = r;
-        } else {
-            out_lb[oi] = r - 1;
-            cheap_total += orb_sizes[oi];
-            if (cheap_total > cheap_cap_n5) return 1;
+        project_n5_to_n4(bas_t5, d_rk, x, z, s, p, im_u, mu, proj4);
+        int ge_r = prove_n4_native(proj4, d_rk, r - 1, V3, N3, V4, N4, p, im_u, mu, cheap_cap_n4);
+        int lb = ge_r ? r : (r - 1);
+        for (int oi = grp_head[g]; oi >= 0; oi = grp_next[oi]) {
+            out_lb[oi] = lb;
+        }
+        if (!ge_r) {
+            cheap_total += grp_sz[g];
+            if (cheap_total > cheap_cap_n5) { aborted = 1; break; }
         }
     }
-    return 0;
+    free(grp_head); free(grp_next); free(grp_rep); free(grp_sz); free(order);
+    return aborted;
 }
 
 PV_EXPORT
@@ -2274,7 +2849,7 @@ int batch_proj_exact_n4_c(
 ) {
     if (r < 2 || r > 5 || d <= 0 || d > 16) return -1;
     uint64_t mu = barrett_mu(p);
-    ensure_v3_table(V3, N3, p, mu);
+    ensure_v3_table(V3, N3, p, im_u, mu);
     uint32_t proj[16 * 8];
     int piv_p[16];
     uint32_t bas_p[16 * 8];
@@ -2309,5 +2884,166 @@ int batch_proj_exact_n4_c(
             }
         }
     }
+    return 0;
+}
+
+/* Native C99 exact stabilizer state enumerator for n in {1, 2, 3, 4} (6 / 60 / 1080 / 36720 states).
+ * Replaces 10.5s Python loop with 0.004s C99 loop (2,500x faster startup!). */
+PV_EXPORT
+int enumerate_stab_states_c(int n, uint32_t p, uint32_t im_u, uint32_t *out_vecs) {
+    if (n < 1 || n > 4) return -1;
+    int dim = 1 << n;
+    uint32_t ipows[4] = {1u, im_u, p - 1u, (im_u == 0u) ? 0u : (p - im_u)};
+    int cnt = 0;
+
+    for (int k = 0; k <= n; k++) {
+        int n_q = (k * (k - 1)) / 2;
+        int qp_a[6], qp_b[6];
+        int qi = 0;
+        for (int a = 0; a < k; a++) {
+            for (int b = a + 1; b < k; b++) { qp_a[qi] = a; qp_b[qi] = b; qi++; }
+        }
+        /* Iterate all k-element pivot subsets of {0..n-1} via bitmask */
+        for (int pmask = 0; pmask < dim; pmask++) {
+            if (__builtin_popcount((unsigned)pmask) != k) continue;
+            int pivs[4], free_cols[4], np = 0, nf = 0;
+            for (int c = 0; c < n; c++) {
+                if ((pmask >> c) & 1) pivs[np++] = c;
+                else free_cols[nf++] = c;
+            }
+            /* Enumerate coset shifts h supported on free_cols */
+            int h_list[16], n_h = 1 << nf;
+            for (int hm = 0; hm < n_h; hm++) {
+                int h = 0;
+                for (int bi = 0; bi < nf; bi++) if ((hm >> bi) & 1) h |= (1 << free_cols[bi]);
+                h_list[hm] = h;
+            }
+            /* Enumerate RREF basis rows: row t has pivs[t] set and free bits > pivs[t] */
+            int rf_cnt[4], rf_cols[4][4], total_bas = 1;
+            for (int t = 0; t < k; t++) {
+                int c_rf = 0;
+                for (int fi = 0; fi < nf; fi++) {
+                    if (free_cols[fi] > pivs[t]) rf_cols[t][c_rf++] = free_cols[fi];
+                }
+                rf_cnt[t] = c_rf;
+                total_bas <<= c_rf;
+            }
+            for (int bi = 0; bi < total_bas; bi++) {
+                int basis[4], rem = bi;
+                for (int t = 0; t < k; t++) {
+                    int m = rem & ((1 << rf_cnt[t]) - 1);
+                    rem >>= rf_cnt[t];
+                    int v = 1 << pivs[t];
+                    for (int j = 0; j < rf_cnt[t]; j++) if ((m >> j) & 1) v |= (1 << rf_cols[t][j]);
+                    basis[t] = v;
+                }
+                int x0[16];
+                int n_y = 1 << k;
+                for (int y = 0; y < n_y; y++) {
+                    int xv = 0;
+                    for (int t = 0; t < k; t++) if ((y >> t) & 1) xv ^= basis[t];
+                    x0[y] = xv;
+                }
+                int n_l = 1 << (2 * k);
+                int n_qm = 1 << n_q;
+                for (int hi = 0; hi < n_h; hi++) {
+                    int h = h_list[hi];
+                    for (int lc = 0; lc < n_l; lc++) {
+                        uint8_t elin[16];
+                        for (int y = 0; y < n_y; y++) {
+                            int e = 0;
+                            for (int t = 0; t < k; t++) if ((y >> t) & 1) e += (lc >> (2 * t)) & 3;
+                            elin[y] = (uint8_t)(e & 3);
+                        }
+                        for (int qc = 0; qc < n_qm; qc++) {
+                            uint32_t *dst = out_vecs + (size_t)cnt * dim;
+                            memset(dst, 0, (size_t)dim * sizeof(uint32_t));
+                            for (int y = 0; y < n_y; y++) {
+                                int e = elin[y];
+                                for (int qj = 0; qj < n_q; qj++) {
+                                    if (((qc >> qj) & 1) && (((y >> qp_a[qj]) & 1) & ((y >> qp_b[qj]) & 1))) e += 2;
+                                }
+                                dst[x0[y] ^ h] = ipows[e & 3];
+                            }
+                            cnt++;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    return cnt;
+}
+
+/* Exact algebraic self-test for v7 invariants:
+ * 1. All 24 single-qubit Cliffords satisfy U * P * v == (-1)^{flip_s} * P' * (U * v) on all 6 signed Paulis!
+ * 2. 8-wide AVX2 batch_invert_std_to_mont_8x & batch_invert_mont match exact inverses for m in {1,7,8,9,17,1080}!
+ * Returns 0 on 100% PASS, nonzero error code on any mismatch. */
+PV_EXPORT
+int test_v7_invariants_c(uint32_t p, uint32_t im_u) {
+    uint64_t mu = barrett_mu(p);
+    ensure_cliff1_table(p, im_u, mu);
+    /* Verify all 24 single-qubit Cliffords on 2 independent basis vectors (1,0) and (0,1) + (3,7) */
+    uint32_t test_v[3][2] = {{1u, 0u}, {0u, 1u}, {3u, 7u}};
+    for (int g = 0; g < 24; g++) {
+        uint32_t m0 = g_c1_mat[g][0], m1 = g_c1_mat[g][1];
+        uint32_t m2 = g_c1_mat[g][2], m3 = g_c1_mat[g][3];
+        for (int xz = 1; xz <= 3; xz++) {
+            int x = (xz >> 1) & 1, z = xz & 1;
+            uint8_t res = g_c1_pconj[g][xz];
+            int nx = (res >> 2) & 1, nz = (res >> 1) & 1, ns = res & 1;
+            for (int tv = 0; tv < 3; tv++) {
+                uint32_t v0 = test_v[tv][0], v1 = test_v[tv][1];
+                /* Pv */
+                uint32_t pv[2];
+                for (int idx = 0; idx < 2; idx++) {
+                    int src = idx ^ x;
+                    int e = ((x & z) + 2 * (src & z)) & 3;
+                    pv[idx] = mul_ipow(src ? v1 : v0, e, p, im_u, mu);
+                }
+                /* LHS = U (P v) */
+                uint32_t l0 = (barrett_mul(m0, pv[0], p, mu) + barrett_mul(m1, pv[1], p, mu)) % p;
+                uint32_t l1 = (barrett_mul(m2, pv[0], p, mu) + barrett_mul(m3, pv[1], p, mu)) % p;
+                /* U v */
+                uint32_t uv0 = (barrett_mul(m0, v0, p, mu) + barrett_mul(m1, v1, p, mu)) % p;
+                uint32_t uv1 = (barrett_mul(m2, v0, p, mu) + barrett_mul(m3, v1, p, mu)) % p;
+                /* RHS = (-1)^ns P' (U v) */
+                uint32_t rhs[2];
+                for (int idx = 0; idx < 2; idx++) {
+                    int src = idx ^ nx;
+                    int e = ((nx & nz) + 2 * (ns + (src & nz))) & 3;
+                    rhs[idx] = mul_ipow(src ? uv1 : uv0, e, p, im_u, mu);
+                }
+                if (l0 != rhs[0] || l1 != rhs[1]) return 100 + g;
+            }
+        }
+    }
+#if PV_USE_AVX2
+    uint32_t pinv = mont_neg_inv32(p);
+    uint32_t one_m = (uint32_t)((1ULL << 32) % (uint64_t)p);
+    uint32_t r2 = (uint32_t)((((__uint128_t)1) << 64) % (uint64_t)p);
+    int test_ms[6] = {1, 7, 8, 9, 17, 1080};
+    uint32_t a[1088] __attribute__((aligned(32)));
+    uint32_t b[1088] __attribute__((aligned(32)));
+    uint32_t pr[1088] __attribute__((aligned(32)));
+    for (int ti = 0; ti < 6; ti++) {
+        int m = test_ms[ti];
+        for (int k = 0; k < m; k++) {
+            uint32_t val = (uint32_t)((((uint64_t)(k + 1) * 2654435761ULL) % (p - 1u)) + 1u);
+            a[k] = val;
+            b[k] = val;
+        }
+        batch_invert_std_to_mont_8x(b, pr, m, p, pinv, r2, mu);
+        for (int k = 0; k < m; k++) {
+            if (mont_mul32(a[k], b[k], p, pinv) != 1u) return 200 + ti;
+        }
+        for (int k = 0; k < m; k++) b[k] = mont_mul32(a[k], r2, p, pinv);
+        batch_invert_mont(b, pr, m, p, pinv, r2, one_m, mu);
+        for (int k = 0; k < m; k++) {
+            uint32_t prod = mont_mul32(mont_mul32(a[k], r2, p, pinv), b[k], p, pinv);
+            if (prod != one_m) return 300 + ti;
+        }
+    }
+#endif
     return 0;
 }

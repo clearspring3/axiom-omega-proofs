@@ -92,6 +92,11 @@ if _DLL_PATH:
             _i32p,
         ]
         _CKERN.batch_proj_n5_c.restype = ctypes.c_int
+    if hasattr(_CKERN, "enumerate_stab_states_c"):
+        _CKERN.enumerate_stab_states_c.argtypes = [
+            ctypes.c_int, ctypes.c_uint32, ctypes.c_uint32, _u32p,
+        ]
+        _CKERN.enumerate_stab_states_c.restype = ctypes.c_int
 
 # ---------------------------------------------------------------------------
 # Signed Pauli representation on n qubits:
@@ -647,13 +652,28 @@ _STAB_U32_CACHE: Dict[int, np.ndarray] = {}
 _STAB_KEY_CACHE: Dict[int, Dict[bytes, int]] = {}
 
 
+_STAB_COUNTS = {1: 6, 2: 60, 3: 1080, 4: 36720}
+
+
 def get_all_stabs_fp(n: int) -> np.ndarray:
     if n not in _STAB_CACHE:
-        V, _ = enumerate_stabilizer_states_fp(n, P1, I1)
-        _STAB_CACHE[n] = V
-        _STAB_U32_CACHE[n] = np.ascontiguousarray(V % P1, dtype=np.uint32)
-        _, keys = canonical_row_keys(V, P1)
-        _STAB_KEY_CACHE[n] = {k: i for i, k in enumerate(keys) if k is not None}
+        if _CKERN is not None and hasattr(_CKERN, "enumerate_stab_states_c") and n in _STAB_COUNTS:
+            cnt_exp = _STAB_COUNTS[n]
+            buf = np.empty((cnt_exp, 1 << n), dtype=np.uint32)
+            cnt = _CKERN.enumerate_stab_states_c(
+                n, ctypes.c_uint32(P1), ctypes.c_uint32(I1),
+                buf.ctypes.data_as(ctypes.POINTER(ctypes.c_uint32)),
+            )
+            assert cnt == cnt_exp, f"enumerate_stab_states_c({n}) returned {cnt} != {cnt_exp}"
+            _STAB_U32_CACHE[n] = buf
+            _STAB_CACHE[n] = buf.astype(np.int64)
+        else:
+            V, _ = enumerate_stabilizer_states_fp(n, P1, I1)
+            _STAB_CACHE[n] = V
+            _STAB_U32_CACHE[n] = np.ascontiguousarray(V % P1, dtype=np.uint32)
+        if n <= 3:
+            _, keys = canonical_row_keys(_STAB_CACHE[n], P1)
+            _STAB_KEY_CACHE[n] = {k: i for i, k in enumerate(keys) if k is not None}
     return _STAB_CACHE[n]
 
 
