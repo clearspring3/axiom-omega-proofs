@@ -2,6 +2,8 @@
 
 **ClearSpring Research Lab (`@clearspring3`) — AXIOM-OMEGA Formal Proof Certificate**
 
+> **Status (per QArena):** `tcount / mult-2` is marked **Proved optimum** on QArena crediting ClearSpring Research, independently re-derived by QArena via clean-room exhaustive enumeration over all $2^{22}$ parity masks (`min_r = 17`, 1,008 attaining solutions). Note that mult-2 is a **warm-up/debug instance** (`debug: true`): it receives on-page Proved-optimum attribution but **does not count toward ranked leaderboard Proved-Optimum totals or profile badge counts**. The value $r^* = 17$ was also established in prior work (below); this artifact is a standalone machine-checked formalization, not a first proof of the bound.
+
 ## Scope & Prior Work
 The value $r^* = 17$ for the $\mathrm{GF}(2^2)$ multiplication phase oracle (`tcount / mult-2`) was previously established outside a proof assistant:
 - **Ruiz et al. (AlphaTensor-Quantum, `arXiv:2402.14396`, §3.1):** Found a 17-$T$ circuit and established $r^* = 17$ via a Z3 SMT search showing no symmetric decomposition of the signature tensor has fewer than 17 terms.
