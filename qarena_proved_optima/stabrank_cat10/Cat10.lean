@@ -1,6 +1,16 @@
 /-
   ClearSpring Research Lab — AXIOM-OMEGA
-  Lean v4.36.0 Formal Certificate for QArena `stabrank / cat-10` (r* = 9)
+  Lean v4.36.0 — QArena `stabrank / cat-10` (r* = 9): WITHDRAWN, INCOMPLETE ATTEMPT.
+
+  STATUS: This file does NOT prove chi(cat_10) = 9. The lower-bound spine
+  `cat10_rank_ge_9_spine` is CONDITIONAL: it assumes `hProp6`, `hStage5c`, and
+  `hStage6` as hypotheses and does not discharge them from any computation. Only the
+  9-term upper-bound witness (`cat10_witness9_spans`, 1,024/1,024 amplitudes) is
+  verified end-to-end in the kernel. The companion C99 replay (`cat10_kernel.c`) also
+  crashes (Stage 6a `anchors[256]` overflow) and does not run to completion.
+  `stabrank / cat-10` is already Proved Optimum on QArena, crediting Dev D. Goyal
+  (Zenodo 10.5281/zenodo.25143695). We make no verification or priority claim.
+  Retained for transparency only; see README.md.
 
   Self-contained Init-only Lean v4.36.0 (zero Mathlib, zero `sorry`, zero `native_decide`).
   Standard axioms only: `[propext, Classical.choice, Quot.sound]`.
@@ -32,8 +42,10 @@
        - Appendix B.2 real block Gram bound (n = 6): 2 * (4 - 1) = 6 < 8 = sqrt(2^6)
        - Appendix C.1 anchor bound (n = 6): 1 - 3/8 = 5/8, 5/32 threshold
        - Appendix C.2 square-free disjointness: {1, 3, 7} disjoint from {5, 11}
-  5. Complete structural lower-bound theorem (`cat10_rank_ge_9_spine`) assembling Proposition 6,
-     finite commuting-pair elimination, and Lemma 12 local rank-3 contradiction.
+  5. Conditional structural lower-bound theorem (`cat10_rank_ge_9_spine`) that, GIVEN
+     `hProp6`, `hStage5c`, and `hStage6` as hypotheses, assembles Proposition 6,
+     finite commuting-pair elimination, and Lemma 12 local rank-3 contradiction. These
+     hypotheses are NOT proved here, so this does not establish the r >= 9 lower bound.
   6. General pivot-decoder theorem (`evalAffine_eq_closedForm`) proving exact equality between
      the 2^k-sum `evalAffine` and O(k) pivot decoding, plus full 1,024-amplitude kernel proof
      (`cat10_witness9_spans`) that the 9-term QArena witness `#2299` spans `catTarget 10`.

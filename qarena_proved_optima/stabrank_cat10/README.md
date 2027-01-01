@@ -1,11 +1,20 @@
-# QArena Proved Optimum: `stabrank / cat-10` ($r^* = 9$)
+# `stabrank / cat-10` ($r^* = 9$) — withdrawn verification attempt
 
-Independent zero-float C99 verification (with a 2× sharper canonical commuting-plane symmetry reduction) and standalone Init-only Lean `v4.36.0` formal certificate proving that the 10-qubit magic cat state
+> **Status: withdrawn, incomplete attempt — not a verified certificate.**
+> This directory is an **unverified work-in-progress**, retained for transparency only. It does **not** establish $\chi(|\mathrm{cat}_{10}\rangle) = 9$ as claimed below, for two concrete reasons found in an independent QArena audit of the pinned commit (`edfed93`):
+> 1. **The C99 replay crashes.** `cat10_kernel.c` overflows a fixed `anchors[256]` array at Stage 6a (the run produces 448 anchors), aborting with `FATAL: Stage 6a failed!` before Stage 6b executes. The "PASS" table below does **not** reflect a clean run of the committed code. Additional exhaustive-coverage gaps exist (hash match without equality check, silently truncated enumerators, Stage 5 checking 6 of 9 outcomes).
+> 2. **The Lean lower bound is conditional.** `cat10_rank_ge_9_spine` in `Cat10.lean` *assumes* `hProp6`, `hStage5c`, and `hStage6` as hypotheses; they are not discharged from the C computation. Only the 9-term upper-bound witness (`cat10_witness9_spans`, 1,024/1,024 amplitudes) is verified end-to-end in the kernel. The $r \ge 9$ lower bound is therefore **not** proved here.
+>
+> **`stabrank / cat-10` is already marked Proved Optimum on QArena, crediting the original proof by Dev D. Goyal** (Zenodo [10.5281/zenodo.25143695](https://doi.org/10.5281/zenodo.25143695)). We make **no** priority or verification claim for cat-10 and are not pursuing a corrected resubmission. The material below is kept as-is for reference and should be read in light of this notice.
+
+---
+
+Work-in-progress attempt at an independent zero-float C99 replay and Init-only Lean `v4.36.0` formalization concerning the 10-qubit magic cat state
 $$
 |\mathrm{cat}_{10}\rangle = \frac{|T\rangle^{\otimes 10} + |T_\perp\rangle^{\otimes 10}}{\sqrt{2}}
-\propto \sum_{\substack{x \in \mathbb{F}_2^{10} \\ |x|\text{ even}}} i^{|x|/2} |x\rangle
+\propto \sum_{\substack{x \in \mathbb{F}_2^{10} \\ |x|\text{ even}}} i^{|x|/2} |x\rangle,
 $$
-has exact stabilizer rank **$\chi(|\mathrm{cat}_{10}\rangle) = 9$**.
+whose exact stabilizer rank is $\chi(|\mathrm{cat}_{10}\rangle) = 9$ (proved by Goyal, not here).
 
 ## Attribution
 
@@ -24,9 +33,9 @@ has exact stabilizer rank **$\chi(|\mathrm{cat}_{10}\rangle) = 9$**.
 | `cat10_kernel.c` | Single-file zero-float C99 replay engine covering all 6 lower-bound stages from scratch |
 | `check_cat10.py` | Zero-float Python witness checker + C99 stage runner |
 
-## Independent Verification Summary (Zero Float, Zero Stored Files)
+## Intended Stage Results (NOT independently confirmed — see status notice above)
 
-All stages below were independently verified on a single CPU thread with zero floating-point arithmetic and exact integer / Gaussian-integer ($\mathbb{Z}[i]$) algebra:
+The table below records the stage outcomes the author's own runs reported. **It is not a record of a clean run of the committed code:** an independent audit of this commit hits a Stage 6a crash (see notice above), so the Stage 6a/6b "PASS" entries and the Stage 4a `anchors = 0` claim are not reproducible as committed. Treat every row as an unverified claim pending the fixes described above.
 
 | Stage | Scope & Exact Verified Counts | Result |
 |---|---|---|
