@@ -25,7 +25,7 @@ For every $n \in \mathbb{N}$, define $\Phi_n : S_n \to S_n$ as follows:
 - Set $\Phi_n(\pi) = g_\pi \circ \pi \circ g_\pi^{-1}$.
 
 Because $g_\pi$ preserves every cycle support of $\pi$ (hence preserves $C_0$ and $m^*$), we have $\Phi_n(\Phi_n(\pi)) = \pi$ and, for **every** $\pi \in S_n$:
-$$\operatorname{CycleContains}(\pi, (1) \oplus \alpha) \iff \operatorname{CycleContains}(\Phi_n(\pi), (1) \oplus \alpha^{\mathrm{rc}}).$$
+$$\mathrm{CycleContains}(\pi, (1) \oplus \alpha) \iff \mathrm{CycleContains}(\Phi_n(\pi), (1) \oplus \alpha^{\mathrm{rc}}).$$
 
 In particular, $\Phi_n$ restricts to an explicit involution bijection between the $\sigma$-avoiding and $\tau$-avoiding permutations of $[n]$ for every $n \in \mathbb{N}$ (`count_eq_of_involutive_iff`).
 

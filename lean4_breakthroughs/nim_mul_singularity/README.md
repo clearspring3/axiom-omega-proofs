@@ -12,7 +12,7 @@ Let $a \otimes b$ be Conway's nim-multiplication, and let $M_n \in \mathbb{Z}^{n
 
 The conjecture is **false**. The minimal counterexample in the range is
 
-$$\det(M_{4007}) = 0, \qquad \operatorname{rank}(M_{4007}) = 4006 \quad (1162 \le 4007 \le 65538).$$
+$$\det(M_{4007}) = 0, \qquad \mathrm{rank}(M_{4007}) = 4006 \quad (1162 \le 4007 \le 65538).$$
 
 $M_n$ is nonsingular for all $1162 \le n \le 4006$ and drops rank for the first time at $n = 4007$ (corank 1). Further singular examples occur at $n = 4016$ (corank 2), $4032$ (corank 1), and $4064$ (corank 5).
 

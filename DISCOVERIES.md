@@ -50,7 +50,7 @@ Constructed via exact algebraic isomorphisms (`omega/clifford_isomorphisms.py`),
 | **$\mathfrak{so}(5, \mathbb{Z})$ 10D Lie Bracket** | $10^3$ | `60` | — | **`36`** | $\mathbb{Z}[1/2]$ `[1,2,4]` | **`1.67×`** | `>= 15` | **1,000/1,000 exact** |
 | **Conformal $\mathfrak{sl}(4, \mathbb{Z})$ 15D Lie Bracket** | $15^3$ | `120` | — | **`74`** | $\mathbb{Q}$ | **`1.62×`** | `>= 17` | **3,375/3,375 exact** |
 | **$\mathfrak{so}(6, \mathbb{Z}) \cong \mathfrak{su}(4)$ 15D Lie Bracket** | $15^3$ | `120` | — | **`96`** | $\mathbb{Z}[1/2]$ `[1,2,4,8]` | **`1.25×`** | `>= 17` | **3,375/3,375 exact** |
-| **Exceptional Lie Algebra $\mathfrak{g}_2 = \operatorname{Der}(\mathbb{O})$ (14D)** | $14^3$ | `168` | — | **`154`** pure-$\mathbb{Z}$ (`92` over $\mathbb{F}_3$) | **Pure $\mathbb{Z}$** `[1]` | **`1.09×`** (`1.83×` $\mathbb{F}_3$) | `>= 16` | **2,744/2,744 exact** |
+| **Exceptional Lie Algebra $\mathfrak{g}_2 = \mathrm{Der}(\mathbb{O})$ (14D)** | $14^3$ | `168` | — | **`154`** pure-$\mathbb{Z}$ (`92` over $\mathbb{F}_3$) | **Pure $\mathbb{Z}$** `[1]` | **`1.09×`** (`1.83×` $\mathbb{F}_3$) | `>= 16` | **2,744/2,744 exact** |
 
 Artifacts: [`discoveries/clifford_exact_q/`](discoveries/clifford_exact_q/), [`discoveries/exotic_algebras/`](discoveries/exotic_algebras/), [`discoveries/lie_algebras/`](discoveries/lie_algebras/).
 
@@ -143,7 +143,7 @@ Combining `omega/theorem_synthesizer.py` (13), `omega/conjecture_loop.py` (17), 
   - **27D Split-Albert $J_3(\mathbb{O}_s)$ ($F_{4(4)} / E_{6(6)}$, 5D $\mathcal{N}=8$ Supergravity):** **`729 -> 207 -> 143`** (`5.10×` reduction! `OVERFLOW=0`, `kappa = 1.973e-2 << 1`).
   - **16D 2-Qubit Quantum Observables $H_4(\mathbb{C})$ (`SU(4)`):** **`256 -> 53`** (`4.83×` reduction! `OVERFLOW=0`, `kappa = 1.005e-3 << 1`).
   - **15D Quaternionic QM $H_3(\mathbb{H})$ (`Sp(3)`):** **`225 -> 48`** (`4.69×` reduction! `OVERFLOW=0`, `kappa = 6.163e-4 << 1`).
-  - **14D Exceptional Lie Algebra $\mathfrak{g}_2 = \operatorname{Der}(\mathbb{O})$:** **`168` naive / `151` exact-$\mathbb{Z}$ $\to$ `72`** (`2.33×` reduction! `OVERFLOW=0`, `kappa = 7.258e-4 << 1`).
+  - **14D Exceptional Lie Algebra $\mathfrak{g}_2 = \mathrm{Der}(\mathbb{O})$:** **`168` naive / `151` exact-$\mathbb{Z}$ $\to$ `72`** (`2.33×` reduction! `OVERFLOW=0`, `kappa = 7.258e-4 << 1`).
 - **7 Exact-Proven Weight-6 Distance-12 qLDPC Codes (`quantum/omega_qldpc_exact_d.c`, `45,000×` faster than Z3!):**
   - Cross-validated 100% against Z3 (`C9xC7 [[126,12,10]]`: Z3 `90.3s` $\to$ Native C `0.002s`), then formally certified **both $d_X = d_Z = 12$ + exact weight-12 witnesses** in `0.004s–0.032s` each:
     - **3D Trivariate Gross-Class `[[144, 12, 12]]` (`kd^2/n = 12.0`):** `C6xC4xC3` & `C12xC3xC2`, plus `C12xC6 [[144, 12, 12]]`.

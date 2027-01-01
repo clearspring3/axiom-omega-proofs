@@ -18,13 +18,13 @@ Under the exact QArena `tcount / mult-2` verifier model ($n = 3m = 6$ qubits, $P
 3. **Strict Optimality (`mult2_tcount_optimal`):** $r^* = 17$ is the exact global minimum.
 
 ## Proof Method (Init-Only Lean 4.36.0 — Zero Mathlib, Zero `sorry`, Zero `native_decide`)
-1. **Mod-2 Cancellation & Even Completion:** Cancelling duplicate columns mod 2 and setting the all-zero bit $v = 0$ to match total parity produces an even-weight Boolean function $f : \mathbb{F}_2^6 \to \mathbb{F}_2$ with $\operatorname{wt}_{64}(f) \le r + 1$ having identical degree-1, 2, and 3 moments to the target signature tensor.
-2. **Explicit $\operatorname{RM}(3,6)$ Representative & Exact Möbius Inversion:** Subtracting the explicit cubic
+1. **Mod-2 Cancellation & Even Completion:** Cancelling duplicate columns mod 2 and setting the all-zero bit $v = 0$ to match total parity produces an even-weight Boolean function $f : \mathbb{F}_2^6 \to \mathbb{F}_2$ with $\mathrm{wt}_{64}(f) \le r + 1$ having identical degree-1, 2, and 3 moments to the target signature tensor.
+2. **Explicit $\mathrm{RM}(3,6)$ Representative & Exact Möbius Inversion:** Subtracting the explicit cubic
    $$f_3(a_0,a_1,b_0,b_1,c_0,c_1) = a_1 b_1 c_1 \oplus a_1 b_0 c_0 \oplus a_0 b_1 c_0 \oplus a_0 b_0 c_1 \oplus a_0 b_0 c_0$$
-   gives $q = f \oplus f_3$ whose moments of degree $\le 3$ all vanish. Using the exact upper-set Möbius inversion identity $\operatorname{anf}(q, u) = \bigoplus_{u \subseteq w} M(q, 63 \oplus w)$, every ANF coefficient of degree $\ge 3$ vanishes identically, proving $q \in \operatorname{RM}(2,6)$.
+   gives $q = f \oplus f_3$ whose moments of degree $\le 3$ all vanish. Using the exact upper-set Möbius inversion identity $\mathrm{anf}(q, u) = \bigoplus_{u \subseteq w} M(q, 63 \oplus w)$, every ANF coefficient of degree $\ge 3$ vanishes identically, proving $q \in \mathrm{RM}(2,6)$.
 3. **4-Slice Dickson Weight Bound:** Restricting $f = f_3 \oplus q$ to the four slices $(c_0, c_1) \in \{0,1\}^2$ yields four 4-variable quadratic Boolean functions on $(a_0,a_1,b_0,b_1)$ with quadratic masks $Q \oplus S_c$ ($S_c \in \{0, 14, 18, 28\}$). Exhaustive kernel evaluation over all 64 quadratic forms $Q$ on $\mathbb{F}_2^4$ proves
-   $$\sum_{c \in \mathbb{F}_2^2} \min_{\text{aff}} \operatorname{wt}_4(Q \oplus S_c, \text{aff}) \ge 18,$$
-   hence $18 \le \operatorname{wt}_{64}(f) \le r + 1 \implies r \ge 17$.
+   $$\sum_{c \in \mathbb{F}_2^2} \min_{\text{aff}} \mathrm{wt}_4(Q \oplus S_c, \text{aff}) \ge 18,$$
+   hence $18 \le \mathrm{wt}_{64}(f) \le r + 1 \implies r \ge 17$.
 
 ## Verification Command
 ```bash

@@ -5,7 +5,7 @@
 ## Main Theorem (`ClearSpring.LehmanFactor.lehman_factor_theorem`)
 For **every** natural number $N \ge 2$, letting `(d, steps) := lehmanRun N`:
 1. **Valid divisor:** $1 < d \le N$ and $d \mid N$.
-2. **Exact primality / composite factorization:** $d = N \iff \operatorname{IsPrime}(N)$ (always returns a proper nontrivial factor $1 < d < N$ whenever $N$ is composite).
+2. **Exact primality / composite factorization:** $d = N \iff \mathrm{IsPrime}(N)$ (always returns a proper nontrivial factor $1 < d < N$ whenever $N$ is composite).
 3. **Sub-$\sqrt{N}$ complexity bound:** $\text{steps} \le 5 \lfloor N^{1/3} \rfloor + 2 = O(N^{1/3})$ loop iterations (breaking the $O(N^{1/2})$ trial-division barrier).
 
 ## Proof Highlights (Init-Only Lean `v4.36.0` — Zero Mathlib, Zero `sorry`, Zero `native_decide`)
